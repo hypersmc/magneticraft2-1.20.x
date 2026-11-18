@@ -85,3 +85,47 @@ The sample crops **35 pregenerated chunks** from the source's 9,661 chunks, pres
 To keep a **three-scene** round robin (`bronze_foundry`, `copper_workshop`, `stone_camp`), first back up and **disable** `mgcmainmenu/scenes/waterworks_quarry/scene.json` (`"enabled": false`). The ZIP never deletes or overwrites the old scene. If Waterworks remains enabled, the launcher will rotate through **four** valid scenes. No in-menu live switching was added.
 
 Required in-game regression: launch the bronze scene, inspect arm/belt handoff and gear rotation, verify formed Bronze machines stay formed and work when actually supplied, check camera support and sightlines, measure startup duration/FPS with the same mods, confirm Singleplayer/Multiplayer/Quit navigation releases the disposable world, and verify normal-world settings remain unchanged. **Forge `./gradlew build` and runtime verification have not been performed here.**
+
+
+## Bronze Foundry factory interior — v2 after in-game camera feedback
+
+The screenshot of the first Bronze Foundry sample confirmed an unacceptable
+presentation: the high wooden viewing deck occupied much of the title screen,
+the floor was oversized and bare, machines were obscured or distant, and
+decorative stacks were unsupported. That iteration is **not visually accepted**.
+
+A revised, independently packaged sample is available in this conversation as
+`Magneticraft2_Bronze_Foundry_Factory_v2.zip`. The accompanying
+`Bronze_Foundry_Factory_v2_Topdown.png` is a block-layout map, **not** an
+in-game screenshot.
+
+The new build reuses the same authentic 35 saved chunks and keeps the existing
+Magneticraft2 machinery and block entities at their original coordinates.
+It replaces the huge raised platform with an **eye-level, ground-supported
+camera** at `(-8.5, 56, 6.5)`, facing `yaw=177, pitch=6` with rotation initially
+disabled. This angle has unobstructed block-level sightlines to the saved
+Bronze foundry, the ore washer, the mechanical transfer arms and the gear
+network from within the main workshop.
+
+The environment is a **real factory interior**, using only standard Minecraft
+building blocks: brick wall bays with polished-blackstone/stone foundations,
+glazed upper windows, dark deepslate sawtooth roofing with white-glass skylights,
+spruce rafters and braces, copper cornices and gutters, genuinely hung lamps,
+supported smokestacks, and a second connected forge/rolling-mill/press annex.
+The building does not invent additional Magneticraft2 machines or substitute
+fake connected gears.
+
+One **isolated, nonfunctional 19-block-tall vertical primitive-anvil test
+stack** at `(-21, *, -12)` was removed from the sample scene to eliminate
+the floating test tower, along with its seven associated block-entity NBT tags.
+This is the only deliberate Magneticraft2 block removal; protected real machine
+states and other block entities remain unchanged. The sample now contains
+**1,154 block entities** (down from 1,161), including the 759 existing filler
+entities. The user-provided `testworld.zip` and original Bronze Foundry ZIP
+remain unchanged.
+
+**Validation:** ZIP CRC, 35 Anvil chunk records, NBT round-trips, retained
+machine blockstates and BEs, camera collision/support and target sightlines
+passed programmatic checks. **Actual Forge loading, complete multiblock
+functionality, FPS and in-game visual verification remain outstanding.**
+The new camera and scene data require a fresh client launch; keep PR #21 draft.

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "name": "Bronze Foundry",
+  "name": "Bronze Foundry - Brickworks Factory",
   "enabled": true,
   "camera": {
     "position": {
-      "x": 0.5,
-      "y": 66,
-      "z": -6.5
+      "x": -8.5,
+      "y": 56,
+      "z": 6.5
     },
-    "yaw": 180,
-    "pitch": 19,
+    "yaw": 177,
+    "pitch": 6,
     "rotation": {
-      "enabled": true,
-      "degreesPerSecond": 0.18
+      "enabled": false,
+      "degreesPerSecond": 0
     }
   },
   "world": {
-    "timeOfDay": 5850,
+    "timeOfDay": 6000,
     "daylightCycle": false,
     "randomTickSpeed": 3
   },
