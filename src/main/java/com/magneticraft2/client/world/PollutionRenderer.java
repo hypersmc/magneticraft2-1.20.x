@@ -235,11 +235,13 @@ public final class PollutionRenderer {
         // AFTER_LEVEL is after the scene and before the hand/HUD. The supplied
         // projection and camera-relative pose are the world transform, including
         // view bobbing/roll; invert once, not separately for each ray sample.
+        boolean restoreTarget = cachedLevel != null && cachedLevel != mc.level && depthCopy != null;
         try {
             if (!updateField(mc.level, mc.player.chunkPosition())) return;
             INVERSE_VIEW_PROJECTION.set(event.getProjectionMatrix())
                     .mul(event.getPoseStack().last().pose()).invert();
             if (!INVERSE_VIEW_PROJECTION.isFinite()) return;
+            restoreTarget = true;
             ensureTargets(main.width, main.height, divisor);
             // Never sample the main framebuffer's attached depth while writing
             // to it. Copy depth once; both passes sample the independent copy.
@@ -286,13 +288,15 @@ public final class PollutionRenderer {
         } finally {
             // Explicitly return to the vanilla world target and ordinary
             // render defaults even if a resize or shader operation failed.
-            main.bindWrite(true);
-            RenderSystem.colorMask(true, true, true, true);
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            RenderSystem.enableCull();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableBlend();
+            if (restoreTarget) {
+                main.bindWrite(true);
+                RenderSystem.colorMask(true, true, true, true);
+                RenderSystem.depthMask(true);
+                RenderSystem.enableDepthTest();
+                RenderSystem.enableCull();
+                RenderSystem.defaultBlendFunc();
+                RenderSystem.disableBlend();
+            }
         }
     }
 

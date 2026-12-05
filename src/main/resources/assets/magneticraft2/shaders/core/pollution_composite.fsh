@@ -29,8 +29,8 @@ void main() {
         for (int x = 0; x <= 1; ++x) {
             ivec2 cell = clamp(base + ivec2(x, y), ivec2(0), size - ivec2(1));
             vec4 value = texelFetch(VolumeResult, cell, 0);
-            float packed = dot(floor(value.gb * 255.0 + 0.5), vec2(256.0, 1.0));
-            float distance = packed / 65535.0 * MaxDistance;
+            float encodedDepth = dot(floor(value.gb * 255.0 + 0.5), vec2(256.0, 1.0));
+            float distance = encodedDepth / 65535.0 * MaxDistance;
             float threshold = max(0.65, sceneDistance * 0.045);
             float compatible = 1.0 - smoothstep(threshold, threshold * 2.0, abs(distance - sceneDistance));
             float bilinear = (x == 0 ? 1.0 - f.x : f.x) * (y == 0 ? 1.0 - f.y : f.y);
