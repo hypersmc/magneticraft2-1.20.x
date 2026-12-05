@@ -38,6 +38,10 @@ import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.util.List;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL20;
 
 import static com.magneticraft2.common.magneticraft2.MOD_ID;
 
@@ -80,6 +84,10 @@ public final class PollutionRenderer {
     private static int maxDensity;
     private static int loadedPollutedCells;
     private static float centerRayAgreement;
+    private static long lastProbeNanos = Long.MIN_VALUE;
+    private static String gpuField = "GPU probe pending";
+    private static String gpuDepth = "";
+    private static String gpuOutput = "";
 
     private PollutionRenderer() {}
 
@@ -90,6 +98,10 @@ public final class PollutionRenderer {
             marchShader = null;
             compositeShader = null;
             failed = false;
+            lastProbeNanos = Long.MIN_VALUE;
+            gpuField = "GPU probe pending";
+            gpuDepth = "";
+            gpuOutput = "";
             ShaderInstance march = null;
             try {
                 march = new ShaderInstance(event.getResourceProvider(),
@@ -129,6 +141,7 @@ public final class PollutionRenderer {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (!mc.options.renderDebug) lastProbeNanos = Long.MIN_VALUE;
         if (mc.level == null || quality() == 0 || (cachedLevel != null && cachedLevel != mc.level)) {
             releaseTargets();
             cachedLevel = null;
@@ -141,6 +154,10 @@ public final class PollutionRenderer {
             capturedView = false;
             maxDensity = 0;
             loadedPollutedCells = 0;
+            lastProbeNanos = Long.MIN_VALUE;
+            gpuField = "GPU probe pending";
+            gpuDepth = "";
+            gpuOutput = "";
         }
     }
 
@@ -296,6 +313,34 @@ public final class PollutionRenderer {
             // to it. Copy depth once; both passes sample the independent copy.
             depthCopy.copyDepthFrom(main);
 
+            // Read only a few pixels on demand while F3 is open. Never
+            // synchronize the GPU during normal gameplay or on every frame.
+            long now = System.nanoTime();
+            boolean inspect = mc.options.renderDebug && (lastProbeNanos == Long.MIN_VALUE
+                    || now - lastProbeNanos >= 2_000_000_000L);
+            PollutionGpuProbe probe = null;
+            if (inspect) {
+                lastProbeNanos = now;
+                try {
+                    probe = new PollutionGpuProbe(main, depthCopy, volume, field,
+                            SIDE, RADIUS, HEIGHTS[RADIUS * SIDE + RADIUS],
+                            DENSITY[RADIUS * SIDE + RADIUS],
+                            event.getCamera().getPosition().y - mc.level.getMinBuildHeight());
+                    gpuField = probe.fieldText();
+                    gpuDepth = probe.depthText();
+                    // A=0 is an unwritten-pixel sentinel; the march shader
+                    // always writes A=1 even when optical depth is zero.
+                    volume.setClearColor(0f, 0f, 0f, 0f);
+                    volume.clear(Minecraft.ON_OSX);
+                } catch (RuntimeException exception) {
+                    probe = null;
+                    gpuField = "GPU probe failed; see latest.log";
+                    gpuDepth = "";
+                    gpuOutput = "";
+                    LOGGER.warn("Pollution input probe failed", exception);
+                }
+            }
+
             RenderSystem.disableDepthTest();
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();
@@ -317,7 +362,16 @@ public final class PollutionRenderer {
                     + event.getPartialTick()) / 20f);
             marchShader.getUniform("MaxDistance").set(range);
             marchShader.getUniform("StepCount").set(maxSteps);
-            draw(marchShader);
+            boolean marchProgram = draw(marchShader, false, probe != null);
+            if (probe != null) {
+                try {
+                    probe.readMarch(volume);
+                } catch (RuntimeException exception) {
+                    gpuOutput = "GPU march probe failed";
+                    probe = null;
+                    LOGGER.warn("Pollution march probe failed", exception);
+                }
+            }
 
             // Straight-alpha composite with depth-aware upsampling. Do not
             // change the scene depth or alpha channel; later hand/HUD renders
@@ -330,7 +384,16 @@ public final class PollutionRenderer {
             compositeShader.getUniform("MaxDistance").set(range);
             float light = Math.max(0.035f, ambient);
             compositeShader.getUniform("SmogColor").set(light * 0.90f, light * 0.84f, light * 0.73f);
-            draw(compositeShader);
+            boolean compositeProgram = draw(compositeShader, true, probe != null);
+            if (probe != null) {
+                try {
+                    probe.readComposite(main);
+                    gpuOutput = probe.outputText(marchProgram, compositeProgram);
+                } catch (RuntimeException exception) {
+                    gpuOutput = "GPU composite probe failed";
+                    LOGGER.warn("Pollution composite probe failed", exception);
+                }
+            }
             diagnostic = "Both passes submitted";
         } catch (RuntimeException exception) {
             failed = true;
@@ -351,11 +414,11 @@ public final class PollutionRenderer {
         }
     }
 
-    /** F3 diagnostics: no synchronous GPU readback, no debug render overlay. */
+    /** F3-only diagnostics. GPU probes run at most once per two seconds while F3 is visible. */
     @SubscribeEvent
     public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null) return;
+        if (!mc.options.renderDebug || mc.level == null || mc.player == null) return;
         Vec3 pos = mc.gameRenderer.getMainCamera().getPosition();
         float local = ClientPollutionData.sample(pos.x, pos.z, ClientPollutionData.blend());
         // Diagnostic sanity check: the reconstructed center ray should point
@@ -374,15 +437,14 @@ public final class PollutionRenderer {
                 }
             }
         }
-        event.getLeft().add(String.format(Locale.ROOT,
-                "MGC2 pollution: Q%d | %s", quality(), diagnostic));
-        event.getLeft().add(String.format(Locale.ROOT,
-                "  Local %.1f | peak %.0f/100 | loaded cells %d",
-                local, maxDensity * 100f / 255f, loadedPollutedCells));
-        event.getLeft().add(String.format(Locale.ROOT,
-                "  View ray dot %.3f | shaders %s | snapshot %s",
-                centerRayAgreement, marchShader != null && compositeShader != null ? "OK" : "missing",
-                ClientPollutionData.isCurrentWorld() ? "OK" : "missing"));
+        event.getLeft().addAll(0, List.of(
+                String.format(Locale.ROOT, "MGC2 pollution: Q%d | %s", quality(), diagnostic),
+                String.format(Locale.ROOT, "  Local %.1f | peak %.0f/100 | cells %d",
+                        local, maxDensity * 100f / 255f, loadedPollutedCells),
+                String.format(Locale.ROOT, "  View ray %.3f | shaders %s | snapshot %s",
+                        centerRayAgreement, marchShader != null && compositeShader != null ? "OK" : "missing",
+                        ClientPollutionData.isCurrentWorld() ? "OK" : "missing"),
+                "  " + gpuField, "  " + gpuDepth, "  " + gpuOutput));
     }
 
     private static void ensureTargets(int width, int height, int divisor) {
@@ -394,7 +456,7 @@ public final class PollutionRenderer {
         else if (volume.width != w || volume.height != h) volume.resize(w, h, Minecraft.ON_OSX);
     }
 
-    private static void draw(ShaderInstance shader) {
+    private static boolean draw(ShaderInstance shader, boolean composite, boolean inspect) {
         // Use the explicit shader/samplers; BufferUploader.drawWithShader
         // would assign vanilla SamplerN and matrix uniforms automatically.
         QUAD.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
@@ -404,7 +466,20 @@ public final class PollutionRenderer {
         BufferBuilder.RenderedBuffer mesh = QUAD.end();
         shader.apply();
         try {
+            // ShaderInstance's BlendMode caches its last value, but vanilla
+            // RenderTypes also change blending independently. Set the required
+            // state AFTER apply, so it cannot silently inherit another pass.
+            if (composite) {
+                RenderSystem.enableBlend();
+                RenderSystem.blendEquation(GL14.GL_FUNC_ADD);
+                RenderSystem.defaultBlendFunc();
+            } else {
+                RenderSystem.disableBlend();
+            }
+            boolean correctState = !inspect || (GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM) == shader.getId()
+                    && GL11.glIsEnabled(GL11.GL_BLEND) == composite);
             BufferUploader.draw(mesh);
+            return correctState;
         } finally {
             shader.clear();
         }
