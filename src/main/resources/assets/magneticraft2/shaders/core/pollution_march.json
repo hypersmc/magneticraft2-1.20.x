@@ -1,0 +1,93 @@
+{
+  "vertex": "magneticraft2:pollution_fullscreen",
+  "fragment": "magneticraft2:pollution_march",
+  "attributes": [
+    "Position",
+    "UV0"
+  ],
+  "samplers": [
+    {
+      "name": "SceneDepth"
+    },
+    {
+      "name": "PollutionField"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "InverseViewProjection",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "CameraInField",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "FieldSize",
+      "type": "float",
+      "count": 2,
+      "values": [
+        272,
+        17
+      ]
+    },
+    {
+      "name": "WorldPhase",
+      "type": "float",
+      "count": 2,
+      "values": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "TimeSeconds",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ]
+    },
+    {
+      "name": "MaxDistance",
+      "type": "float",
+      "count": 1,
+      "values": [
+        112
+      ]
+    },
+    {
+      "name": "StepCount",
+      "type": "int",
+      "count": 1,
+      "values": [
+        40
+      ]
+    }
+  ]
+}

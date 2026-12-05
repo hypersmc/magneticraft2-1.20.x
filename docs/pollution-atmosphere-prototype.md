@@ -29,3 +29,23 @@ Reuses the original chunk-based SavedData and test pollution block. No real mach
 
 ## Status
 Source implementation only. Full Forge compilation and in-game visual, multiplayer, persistence and performance tests are pending. The execution environment cannot resolve github.com to clone the repository or obtain Forge dependencies. No claim of merge readiness.
+
+## V2 — depth-aware ray-marched atmosphere
+
+Supersedes the original client fog and billboard contracts above. The screenshot test of V1 showed the uniform vanilla fog ring dominating the effect. V2 removes both pollution fog mutation and billboard rendering entirely. Server persistence, diffusion/decay, test block, synchronization and protocol stay unchanged.
+
+- The existing 17x17 chunk grid is sampled at its centers into a small RGBA8 texture (density, two height bytes, validity). The GPU interpolates between centers. Upload at most once per world tick; terrain sampled at four positions per loaded chunk, cached for 10 ticks. No extra world/chunk loads. Density is bounded by the existing snapshot range, not a new server cap.
+- Forge RegisterShadersEvent registers two core shaders using the same API as the hologram shader. AFTER_LEVEL renders before the first-person hand and GUI. Invert the projection and camera-relative view matrix once. Raymarch actual world-space density, bounded by scene depth and quality range. Terrain-relative height envelope and continuous periodic noise give gradual edges and drift. Clear air has zero extinction. Read vanilla fog luminance for color only.
+- An independent full-resolution depth copy avoids framebuffer feedback. The first pass writes opacity and 16-bit scene distance to a reduced-resolution RGBA8 target. A second pass uses four depth-weighted taps and straight-alpha composition without writing scene depth or alpha. No per-chunk draw calls, particles, entities, or vanilla fog override. Both passes are fullscreen triangles.
+- Existing client setting retains its key and numeric range, but quality 1 is now low-cost custom pollution rather than fog-only: 0 off; 1 quarter-resolution, max 16 steps, 64 blocks; 2 third-resolution, max 28 steps, 96 blocks; 3 half-resolution, max 40 steps, 112 blocks. The actual sample count is bounded by ray length. No GPU passes when the grid has no visible contamination.
+- Two offscreen targets are allocated lazily, resized only as needed and released on world exit/disable. On shader registration or Java render failure, disable the effect with a log rather than intentionally falling back to the rejected fog ring. Stencil-enabled or mismatched viewport targets are skipped. No claim of compatibility with shader packs or unusual framebuffer pipelines.
+- Tuning (height, extinction, noise, quality) is provisional. This is a lightweight absorption approximation with uniform tint, not full multiple-scattering or sun-shadowed volumetrics. Main depth usually describes opaque surfaces; water/glass/weather/particles and Fabulous rendering require specific visual checks. Chunk height estimates cannot describe every roof/cave/vent. Coarse upsampling may leave clean edges when depth samples disagree, and banding is possible.
+
+### V2 acceptance
+1. Run ./gradlew build; start a client, confirm both shaders load (no pollution shader errors), F3+T, resize and switch quality levels.
+2. Repeat the original test block scene in fresh air, with 0 and 3. Vanilla distant visibility and sky/fog must match when looking away from contamination. Stand 20–100 blocks away; look toward and away from affected chunks, fly over them, turn in place and cross their borders.
+3. Put a solid wall between the camera and contamination, then move behind it and look around the edge. Smog behind the wall must not cover it. Test near gears, ground edges, glass, water, rain, night, underwater, blindness and darkness.
+4. Remove sources and watch the volume dissipate; leave/rejoin and dimension change; verify no stale density and no effect in a clean world. Compare render distance and frame time at 0/1/2/3 with clean and dense scenes, including the live title scene.
+5. Existing server behavior and network protocol must be unchanged. No real machine sources or gameplay penalties added.
+
+Source prototype; full Forge compilation, shader load/link in Minecraft, framebuffer correctness, visual quality and performance are unverified until tested.

@@ -32,7 +32,7 @@ public class Magneticraft2ConfigClient {
                     .comment("Experimental real-world title menu. Requires a deliberately prepared saves/magneticraft2_menu_source world. Off by default while unverified.")
                     .define("Living Main Menu (experimental)", false);
             pollutionGraphics = builder
-                    .comment("Pollution visuals: 0 = off, 1 = fog only, 2 = fog + short-range haze, 3 = fog + full haze. Server simulation is unaffected.")
+                    .comment("Pollution visuals: 0 = off, 1 = low (quarter resolution), 2 = medium (third resolution), 3 = high (half resolution). Custom atmosphere only; vanilla fog and server simulation are unaffected.")
                     .defineInRange("Pollution graphics", 3, 0, 3);
             builder.pop();
         }
