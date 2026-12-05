@@ -250,7 +250,12 @@ public final class PollutionRenderer {
     }
 
     private static int surface(ClientLevel level, int x, int z) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        // Only WORLD_SURFACE and MOTION_BLOCKING are sent in the chunk
+        // packet. MOTION_BLOCKING_NO_LEAVES is server-side; on the client
+        // its uninitialized heightmap may return the minimum build height.
+        // Use the synchronized terrain height rather than moving the volume
+        // to an arbitrary Y or performing expensive column scans.
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
     }
 
     @SubscribeEvent
