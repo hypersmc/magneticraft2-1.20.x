@@ -49,3 +49,8 @@ Supersedes the original client fog and billboard contracts above. The screenshot
 5. Existing server behavior and network protocol must be unchanged. No real machine sources or gameplay penalties added.
 
 Source prototype; full Forge compilation, shader load/link in Minecraft, framebuffer correctness, visual quality and performance are unverified until tested.
+
+### V2.1 — correct Forge 1.20.1 view-matrix capture
+The first player screenshot showed no obvious pollution. Forge's 1.20.1 GameRenderer patch passes the local projection-building PoseStack to AFTER_LEVEL, but LevelRenderer's AFTER_BLOCK_ENTITIES passes the actual world-view PoseStack. The original implementation incorrectly treated both as the same transform. Capture the inverse of projection times view during AFTER_BLOCK_ENTITIES, then consume it once at AFTER_LEVEL (same world and camera). Keep depth sampling and composite after the world is drawn. No change to shader density, colors or gameplay.
+
+F3 now shows the pollution rendering status, raw interpolated local amount, normalized peak in the cached field, count of loaded contaminated cells, shader/snapshot state, and a center-ray/camera-forward dot product (normally near +1, with small deviations from view effects). "Both passes submitted" is CPU-side submission, not proof of correct pixel output. No GPU readback or per-frame logging. A new screenshot with F3 open will distinguish missing snapshot, no loaded pollution, unsupported framebuffer, missing shader/view and apparent successful submission. Shader output and the visual fix still require the player's runtime test.

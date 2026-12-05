@@ -26,15 +26,18 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import org.joml.Vector4f;
 import org.slf4j.Logger;
 
 import java.io.IOException;
+import java.util.Locale;
 
 import static com.magneticraft2.common.magneticraft2.MOD_ID;
 
@@ -67,6 +70,16 @@ public final class PollutionRenderer {
     private static boolean hasPollution;
     private static boolean failed;
     private static float ambient = 0.7f;
+    // Forge 1.20.1 GameRenderer dispatches AFTER_LEVEL with its local
+    // projection-building PoseStack, NOT the view PoseStack passed to
+    // LevelRenderer.renderLevel. Capture the latter during the world pass.
+    private static Camera capturedCamera;
+    private static ClientLevel capturedLevel;
+    private static boolean capturedView;
+    private static String diagnostic = "Waiting for world render";
+    private static int maxDensity;
+    private static int loadedPollutedCells;
+    private static float centerRayAgreement;
 
     private PollutionRenderer() {}
 
@@ -123,6 +136,11 @@ public final class PollutionRenderer {
             heightTick = Long.MIN_VALUE;
             hasPollution = false;
             ambient = 0.7f;
+            capturedCamera = null;
+            capturedLevel = null;
+            capturedView = false;
+            maxDensity = 0;
+            loadedPollutedCells = 0;
         }
     }
 
@@ -150,6 +168,8 @@ public final class PollutionRenderer {
 
         float blend = ClientPollutionData.blend();
         hasPollution = false;
+        maxDensity = 0;
+        loadedPollutedCells = 0;
         for (int z = 0; z < SIDE; z++) {
             for (int x = 0; x < SIDE; x++) {
                 int bx = (centerX - RADIUS + x) * 16 + 8;
@@ -158,6 +178,7 @@ public final class PollutionRenderer {
                 // Keep the 100-unit visual reference, not a simulation cap.
                 int density = Math.round(Mth.clamp(value / 100f, 0f, 1f) * 255f);
                 DENSITY[z * SIDE + x] = density;
+                maxDensity = Math.max(maxDensity, density);
                 hasPollution |= density > 13;
             }
         }
@@ -198,7 +219,10 @@ public final class PollutionRenderer {
                 int abgr = LOADED[i] ? 0xff000000 | ((height >> 8) << 16)
                         | ((height & 255) << 8) | density : 0;
                 pixels.setPixelRGBA(x, z, abgr);
-                visible |= LOADED[i] && density > 13;
+                if (LOADED[i] && density > 13) {
+                    visible = true;
+                    loadedPollutedCells++;
+                }
             }
         }
         hasPollution = visible;
@@ -214,33 +238,58 @@ public final class PollutionRenderer {
 
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || failed
-                || marchShader == null || compositeShader == null) return;
         Minecraft mc = Minecraft.getInstance();
+        // This stage is dispatched inside LevelRenderer with the actual
+        // camera-relative world view and the projection used by terrain.
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
+            capturedView = false;
+            if (quality() != 0 && mc.level != null && !failed
+                    && marchShader != null && compositeShader != null
+                    && ClientPollutionData.isCurrentWorld() && normalAir(event.getCamera())) {
+                INVERSE_VIEW_PROJECTION.set(event.getProjectionMatrix())
+                        .mul(event.getPoseStack().last().pose()).invert();
+                capturedView = INVERSE_VIEW_PROJECTION.isFinite();
+                capturedCamera = event.getCamera();
+                capturedLevel = mc.level;
+            }
+            return;
+        }
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        boolean viewReady = capturedView && capturedCamera == event.getCamera() && capturedLevel == mc.level;
+        // A capture is consumed once. Never reuse a previous frame's matrix.
+        capturedView = false;
         int quality = quality();
-        if (quality == 0 || mc.level == null || mc.player == null
-                || !normalAir(event.getCamera()) || !ClientPollutionData.isCurrentWorld()) return;
+        if (quality == 0) { diagnostic = "Disabled by config"; return; }
+        if (failed) { diagnostic = "Shader/render failed; see latest.log"; return; }
+        if (marchShader == null || compositeShader == null) { diagnostic = "Shaders not registered"; return; }
+        if (mc.level == null || mc.player == null) { diagnostic = "No client world"; return; }
+        if (!normalAir(event.getCamera())) { diagnostic = "Special fog / submerged"; return; }
+        if (!ClientPollutionData.isCurrentWorld()) { diagnostic = "Waiting for pollution snapshot"; return; }
+        if (!viewReady) { diagnostic = "Missing world view capture"; return; }
 
         RenderTarget main = mc.getMainRenderTarget();
         // This prototype uses ordinary texture-backed scene depth. Do not
         // blit a mismatched stencil format or unknown custom viewport.
         if (!main.useDepth || main.isStencilEnabled() || main.getDepthTextureId() <= 0
                 || main.viewWidth <= 0 || main.viewHeight <= 0
-                || main.width != main.viewWidth || main.height != main.viewHeight) return;
+                || main.width != main.viewWidth || main.height != main.viewHeight) {
+            diagnostic = "Unsupported scene depth / stencil / viewport";
+            return;
+        }
 
         int divisor = quality == 1 ? 4 : quality == 2 ? 3 : 2;
         int maxSteps = quality == 1 ? 16 : quality == 2 ? 28 : 40;
         float range = quality == 1 ? 64f : quality == 2 ? 96f : 112f;
 
-        // AFTER_LEVEL is after the scene and before the hand/HUD. The supplied
-        // projection and camera-relative pose are the world transform, including
-        // view bobbing/roll; invert once, not separately for each ray sample.
+        // AFTER_LEVEL is after the scene and before the hand/HUD. Use the
+        // actual world transform captured earlier, not this event's pose.
+        // Matrix inversion is performed once per captured world render.
         boolean restoreTarget = cachedLevel != null && cachedLevel != mc.level && depthCopy != null;
         try {
-            if (!updateField(mc.level, mc.player.chunkPosition())) return;
-            INVERSE_VIEW_PROJECTION.set(event.getProjectionMatrix())
-                    .mul(event.getPoseStack().last().pose()).invert();
-            if (!INVERSE_VIEW_PROJECTION.isFinite()) return;
+            if (!updateField(mc.level, mc.player.chunkPosition())) {
+                diagnostic = maxDensity > 13 ? "Polluted cells not loaded" : "No visible pollution in snapshot";
+                return;
+            }
             restoreTarget = true;
             ensureTargets(main.width, main.height, divisor);
             // Never sample the main framebuffer's attached depth while writing
@@ -282,8 +331,10 @@ public final class PollutionRenderer {
             float light = Math.max(0.035f, ambient);
             compositeShader.getUniform("SmogColor").set(light * 0.90f, light * 0.84f, light * 0.73f);
             draw(compositeShader);
+            diagnostic = "Both passes submitted";
         } catch (RuntimeException exception) {
             failed = true;
+            diagnostic = "Shader/render failed; see latest.log";
             LOGGER.error("Atmospheric pollution render pass failed; disabled until resource reload", exception);
         } finally {
             // Explicitly return to the vanilla world target and ordinary
@@ -298,6 +349,40 @@ public final class PollutionRenderer {
                 RenderSystem.disableBlend();
             }
         }
+    }
+
+    /** F3 diagnostics: no synchronous GPU readback, no debug render overlay. */
+    @SubscribeEvent
+    public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        Vec3 pos = mc.gameRenderer.getMainCamera().getPosition();
+        float local = ClientPollutionData.sample(pos.x, pos.z, ClientPollutionData.blend());
+        // Diagnostic sanity check: the reconstructed center ray should point
+        // in approximately the same direction as the actual camera.
+        if (capturedLevel == mc.level && capturedCamera != null && INVERSE_VIEW_PROJECTION.isFinite()) {
+            Vector4f a = INVERSE_VIEW_PROJECTION.transform(new Vector4f(0, 0, -1, 1));
+            Vector4f b = INVERSE_VIEW_PROJECTION.transform(new Vector4f(0, 0, 0, 1));
+            if (Math.abs(a.w) > 0.000001f && Math.abs(b.w) > 0.000001f) {
+                float dx = b.x / b.w - a.x / a.w;
+                float dy = b.y / b.w - a.y / a.w;
+                float dz = b.z / b.w - a.z / a.w;
+                float length = Mth.sqrt(dx * dx + dy * dy + dz * dz);
+                if (length > 0.000001f) {
+                    var forward = capturedCamera.getLookVector();
+                    centerRayAgreement = (dx * forward.x + dy * forward.y + dz * forward.z) / length;
+                }
+            }
+        }
+        event.getLeft().add(String.format(Locale.ROOT,
+                "MGC2 pollution: Q%d | %s", quality(), diagnostic));
+        event.getLeft().add(String.format(Locale.ROOT,
+                "  Local %.1f | peak %.0f/100 | loaded cells %d",
+                local, maxDensity * 100f / 255f, loadedPollutedCells));
+        event.getLeft().add(String.format(Locale.ROOT,
+                "  View ray dot %.3f | shaders %s | snapshot %s",
+                centerRayAgreement, marchShader != null && compositeShader != null ? "OK" : "missing",
+                ClientPollutionData.isCurrentWorld() ? "OK" : "missing"));
     }
 
     private static void ensureTargets(int width, int height, int divisor) {
