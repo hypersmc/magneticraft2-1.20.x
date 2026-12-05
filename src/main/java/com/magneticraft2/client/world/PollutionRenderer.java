@@ -333,10 +333,6 @@ public final class PollutionRenderer {
                             event.getCamera().getPosition().y - mc.level.getMinBuildHeight());
                     gpuField = probe.fieldText();
                     gpuDepth = probe.depthText();
-                    // A=0 is an unwritten-pixel sentinel; the march shader
-                    // always writes A=1 even when optical depth is zero.
-                    volume.setClearColor(0f, 0f, 0f, 0f);
-                    volume.clear(Minecraft.ON_OSX);
                 } catch (RuntimeException exception) {
                     probe = null;
                     gpuField = "GPU probe failed; see latest.log";
@@ -350,23 +346,18 @@ public final class PollutionRenderer {
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();
             RenderSystem.colorMask(true, true, true, true);
+            // A=0 is an invalid sample sentinel every frame. The march
+            // always writes A=1, including clear air. Never reuse stale
+            // offscreen samples after a resize or partial draw.
+            volume.setClearColor(0f, 0f, 0f, 0f);
+            volume.clear(Minecraft.ON_OSX);
             volume.bindWrite(true);
 
             Vec3 camera = event.getCamera().getPosition();
             int originX = (centerX - RADIUS) * 16;
             int originZ = (centerZ - RADIUS) * 16;
-            marchShader.setSampler("SceneDepth", depthCopy.getDepthTextureId());
-            marchShader.setSampler("PollutionField", field.getId());
-            marchShader.getUniform("InverseViewProjection").set(INVERSE_VIEW_PROJECTION);
-            marchShader.getUniform("CameraInField").set((float) (camera.x - originX),
-                    (float) (camera.y - mc.level.getMinBuildHeight()), (float) (camera.z - originZ));
-            marchShader.getUniform("FieldSize").set((float) SPAN, (float) SIDE);
-            marchShader.getUniform("WorldPhase").set((float) Math.floorMod(originX, 4096),
-                    (float) Math.floorMod(originZ, 4096));
-            marchShader.getUniform("TimeSeconds").set((mc.level.getGameTime() % 81920L
-                    + event.getPartialTick()) / 20f);
-            marchShader.getUniform("MaxDistance").set(range);
-            marchShader.getUniform("StepCount").set(maxSteps);
+            float timeSeconds = (mc.level.getGameTime() % 81920L + event.getPartialTick()) / 20f;
+            bindRayInputs(marchShader, camera, mc.level, originX, originZ, timeSeconds, range, maxSteps);
             boolean marchProgram = draw(marchShader, false, probe != null);
             if (probe != null) {
                 try {
@@ -383,10 +374,8 @@ public final class PollutionRenderer {
             // are not included in the atmosphere pass.
             main.bindWrite(true);
             RenderSystem.colorMask(true, true, true, false);
-            compositeShader.setSampler("SceneDepth", depthCopy.getDepthTextureId());
+            bindRayInputs(compositeShader, camera, mc.level, originX, originZ, timeSeconds, range, maxSteps);
             compositeShader.setSampler("VolumeResult", volume.getColorTextureId());
-            compositeShader.getUniform("InverseViewProjection").set(INVERSE_VIEW_PROJECTION);
-            compositeShader.getUniform("MaxDistance").set(range);
             float light = Math.max(0.035f, ambient);
             compositeShader.getUniform("SmogColor").set(light * 0.90f, light * 0.84f, light * 0.73f);
             boolean compositeProgram = draw(compositeShader, true, probe != null);
@@ -450,6 +439,22 @@ public final class PollutionRenderer {
                         centerRayAgreement, marchShader != null && compositeShader != null ? "OK" : "missing",
                         ClientPollutionData.isCurrentWorld() ? "OK" : "missing"),
                 "  " + gpuField, "  " + gpuDepth, "  " + gpuOutput));
+    }
+
+    /** The coarse march and exact edge resolve must use identical ray inputs. */
+    private static void bindRayInputs(ShaderInstance shader, Vec3 camera, ClientLevel level,
+                                      int originX, int originZ, float timeSeconds, float range, int maxSteps) {
+        shader.setSampler("SceneDepth", depthCopy.getDepthTextureId());
+        shader.setSampler("PollutionField", field.getId());
+        shader.getUniform("InverseViewProjection").set(INVERSE_VIEW_PROJECTION);
+        shader.getUniform("CameraInField").set((float) (camera.x - originX),
+                (float) (camera.y - level.getMinBuildHeight()), (float) (camera.z - originZ));
+        shader.getUniform("FieldSize").set((float) SPAN, (float) SIDE);
+        shader.getUniform("WorldPhase").set((float) Math.floorMod(originX, 4096),
+                (float) Math.floorMod(originZ, 4096));
+        shader.getUniform("TimeSeconds").set(timeSeconds);
+        shader.getUniform("MaxDistance").set(range);
+        shader.getUniform("StepCount").set(maxSteps);
     }
 
     private static void ensureTargets(int width, int height, int divisor) {
