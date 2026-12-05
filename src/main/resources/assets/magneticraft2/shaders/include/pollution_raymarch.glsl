@@ -29,18 +29,18 @@ float noise2(vec2 p) {
                mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
-float densityAt(vec3 p) {
+vec2 densityAndToneAt(vec3 p) {
     vec2 uv = p.xz / FieldSize.x;
     float edge = min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y));
-    if (edge <= 0.0) return 0.0;
+    if (edge <= 0.0) return vec2(0.0, 0.5);
     float edgeFade = smoothstep(0.0, 1.0 / FieldSize.y, edge);
     vec2 lo = vec2(0.5 / FieldSize.y);
     vec4 field = texture(PollutionField, clamp(uv, lo, vec2(1.0) - lo));
-    if (field.r <= 0.05 || field.a < 0.001) return 0.0;
+    if (field.r <= 0.05 || field.a < 0.001) return vec2(0.0, 0.5);
     float terrain = (field.g + field.b * 256.0) * 255.0 / field.a;
     float strength = smoothstep(0.05, 1.0, field.r);
     float h = p.y - terrain;
-    if (h < -4.0 || h > 36.0) return 0.0;
+    if (h < -4.0 || h > 36.0) return vec2(0.0, 0.5);
     // Dense near the surface and gradually thinner higher up. A soft,
     // irregular upper boundary is tied to world coordinates, not the viewer.
     vec2 phase = (p.xz + WorldPhase) / 16.0;
@@ -48,25 +48,52 @@ float densityAt(vec3 p) {
     float n = noise2(phase + vec2(h * 0.045, -h * 0.031));
     float top = 12.0 + 15.0 * strength + 7.0 * n;
     float vertical = smoothstep(-4.0, 1.0, h) * (1.0 - smoothstep(top * 0.28, top, h));
-    return strength * vertical * (0.50 + 0.90 * n) * edgeFade;
+    float density = strength * vertical * (0.50 + 0.90 * n) * edgeFade;
+    // Reuse the same continuous world-space noise: thicker pockets read as
+    // soot, while higher, thinner layers are lighter ash. Tone does not
+    // change the extinction, height envelope, or density calculation.
+    float tone = clamp(0.48 + (0.50 - n) * 1.25
+                       + 0.42 * smoothstep(1.0, 24.0, h), 0.0, 1.0);
+    return vec2(density, tone);
 }
 
 // Both the reduced-resolution pass and exact edge resolve use this identical
 // integral, including the same maximum ray length and sample budget.
-float integratePollution(vec3 nearPoint, vec3 delta, float sceneDistance) {
-    if (sceneDistance <= 0.001) return 0.0;
+vec2 integratePollution(vec3 nearPoint, vec3 delta, float sceneDistance) {
+    if (sceneDistance <= 0.001) return vec2(0.0, 0.5);
     vec3 dir = normalize(delta);
     vec3 origin = nearPoint + CameraInField;
     int count = min(StepCount, max(1, int(ceil(sceneDistance / 2.5))));
     float stride = sceneDistance / float(count);
     float opticalDepth = 0.0;
+    float toneSum = 0.0;
+    float toneWeight = 0.0;
     for (int i = 0; i < 40; ++i) {
         if (i >= count || opticalDepth >= 4.0) break;
         float t = (float(i) + 0.5) * stride;
         // Smooth range taper limits the sampled neighborhood; unlike vanilla
         // fog, clear air never contributes to opacity.
         float rangeFade = 1.0 - smoothstep(MaxDistance * 0.80, MaxDistance, t);
-        opticalDepth += densityAt(origin + dir * t) * stride * 0.085 * rangeFade;
+        vec2 air = densityAndToneAt(origin + dir * t);
+        float segment = air.x * stride * 0.085 * rangeFade;
+        // Approximate front-weighted scattering colour without another exp
+        // per ray step. This weight affects only colour, not transmittance.
+        float visibility = 1.0 / (1.0 + opticalDepth + 0.5 * segment);
+        float weight = segment * visibility * visibility;
+        toneSum += air.y * weight;
+        toneWeight += weight;
+        opticalDepth += segment;
     }
-    return clamp(1.0 - exp(-opticalDepth), 0.0, 1.0);
+    float opacity = clamp(1.0 - exp(-opticalDepth), 0.0, 1.0);
+    float tone = toneWeight > 0.000001 ? clamp(toneSum / toneWeight, 0.0, 1.0) : 0.5;
+    return vec2(opacity, tone);
+}
+
+// Keep the existing RGBA8 target: A=0 is unwritten, A=128..255 is a
+// valid sample with a seven-bit tone. R and both depth bytes are unchanged.
+float encodeTone(float tone) {
+    return (128.0 + 127.0 * clamp(tone, 0.0, 1.0)) / 255.0;
+}
+float decodeTone(float encoded) {
+    return clamp((encoded * 255.0 - 128.0) / 127.0, 0.0, 1.0);
 }

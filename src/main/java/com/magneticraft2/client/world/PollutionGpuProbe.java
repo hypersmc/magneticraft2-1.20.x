@@ -23,7 +23,7 @@ final class PollutionGpuProbe {
     private final int[] vx = new int[COUNT], vy = new int[COUNT];
     private final float[] sourceDepth = new float[COUNT], copiedDepth = new float[COUNT];
     private final int[] before = new int[COUNT], after = new int[COUNT];
-    private final int[] opacity = new int[COUNT], written = new int[COUNT];
+    private final int[] opacity = new int[COUNT], written = new int[COUNT], tone = new int[COUNT];
     private final float[] marchDistance = new float[COUNT];
     private final int cpuHeight, cpuDensity, gpuHeight, gpuDensity, gpuValid;
     private final double cameraHeight;
@@ -100,7 +100,11 @@ final class PollutionGpuProbe {
             opacity[i] = pixels[i] & 255;
             int encoded = ((pixels[i] >>> 8) & 255) * 256 + ((pixels[i] >>> 16) & 255);
             marchDistance[i] = encoded / 65535f;
-            written[i] = (pixels[i] >>> 24) & 255;
+            int encodedTone = (pixels[i] >>> 24) & 255;
+            // Preserve the F3 write indicator (255 valid, 0 unwritten).
+            // A valid sample now also carries its seven-bit colour tone.
+            written[i] = encodedTone >= 128 ? 255 : 0;
+            tone[i] = encodedTone >= 128 ? encodedTone - 128 : -1;
         }
     }
 
@@ -119,11 +123,12 @@ final class PollutionGpuProbe {
     }
 
     String outputText(boolean marchProgram, boolean compositeProgram) {
-        return String.format(Locale.ROOT, "R %d/%d/%d A %d/%d/%d D %.2f/%.2f/%.2f delta %d/%d/%d P %s/%s",
+        return String.format(Locale.ROOT, "R %d/%d/%d A %d/%d/%d D %.2f/%.2f/%.2f delta %d/%d/%d P %s/%s T %d/%d/%d",
                 opacity[0], opacity[1], opacity[2], written[0], written[1], written[2],
                 marchDistance[0], marchDistance[1], marchDistance[2],
                 difference(0), difference(1), difference(2),
-                marchProgram ? "OK" : "BAD", compositeProgram ? "OK" : "BAD");
+                marchProgram ? "OK" : "BAD", compositeProgram ? "OK" : "BAD",
+                tone[0], tone[1], tone[2]);
     }
 
     private int difference(int i) {

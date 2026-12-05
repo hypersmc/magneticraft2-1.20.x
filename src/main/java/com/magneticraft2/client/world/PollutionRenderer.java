@@ -346,9 +346,9 @@ public final class PollutionRenderer {
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();
             RenderSystem.colorMask(true, true, true, true);
-            // A=0 is an invalid sample sentinel every frame. The march
-            // always writes A=1, including clear air. Never reuse stale
-            // offscreen samples after a resize or partial draw.
+            // A=0 is an invalid sample sentinel every frame. A>=128/255
+            // marks a valid march sample and encodes its tone. Never reuse
+            // stale offscreen samples after a resize or partial draw.
             volume.setClearColor(0f, 0f, 0f, 0f);
             volume.clear(Minecraft.ON_OSX);
             volume.bindWrite(true);
@@ -377,7 +377,10 @@ public final class PollutionRenderer {
             bindRayInputs(compositeShader, camera, mc.level, originX, originZ, timeSeconds, range, maxSteps);
             compositeShader.setSampler("VolumeResult", volume.getColorTextureId());
             float light = Math.max(0.035f, ambient);
-            compositeShader.getUniform("SmogColor").set(light * 0.90f, light * 0.84f, light * 0.73f);
+            // Both palette endpoints follow vanilla ambient luminance;
+            // the world-space ray-integrated tone selects between them.
+            compositeShader.getUniform("SootColor").set(light * 0.48f, light * 0.49f, light * 0.48f);
+            compositeShader.getUniform("AshColor").set(light * 0.89f, light * 0.86f, light * 0.81f);
             boolean compositeProgram = draw(compositeShader, true, probe != null);
             if (probe != null) {
                 try {

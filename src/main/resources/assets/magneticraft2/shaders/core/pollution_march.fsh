@@ -14,5 +14,6 @@ void main() {
     // Store scene distance with 16-bit precision in G/B for bilateral upscale.
     float encodedDepth = floor(clamp(sceneDistance / MaxDistance, 0.0, 1.0) * 65535.0 + 0.5);
     vec2 depthBytes = vec2(floor(encodedDepth / 256.0), mod(encodedDepth, 256.0)) / 255.0;
-    fragColor = vec4(integratePollution(nearPoint, delta, sceneDistance), depthBytes, 1.0);
+    vec2 air = integratePollution(nearPoint, delta, sceneDistance);
+    fragColor = vec4(air.x, depthBytes, encodeTone(air.y));
 }
