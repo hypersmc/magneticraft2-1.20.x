@@ -15,6 +15,7 @@ public class Magneticraft2ConfigClient {
         public final ForgeConfigSpec.ConfigValue<Boolean> DevMode;
         public final ForgeConfigSpec.ConfigValue<Boolean> blueprintmakerrenderer;
         public final ForgeConfigSpec.ConfigValue<Boolean> livingMainMenu;
+        public final ForgeConfigSpec.IntValue pollutionGraphics;
         General(ForgeConfigSpec.Builder builder){
             builder.push("Client configuration for Magneticraft2");
             builder.comment("We are mostly going to have settings for rendering of blocks and such.");
@@ -30,6 +31,9 @@ public class Magneticraft2ConfigClient {
             livingMainMenu = builder
                     .comment("Experimental real-world title menu. Requires a deliberately prepared saves/magneticraft2_menu_source world. Off by default while unverified.")
                     .define("Living Main Menu (experimental)", false);
+            pollutionGraphics = builder
+                    .comment("Pollution visuals: 0 = off, 1 = fog only, 2 = fog + short-range haze, 3 = fog + full haze. Server simulation is unaffected.")
+                    .defineInRange("Pollution graphics", 3, 0, 3);
             builder.pop();
         }
     }

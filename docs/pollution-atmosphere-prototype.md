@@ -1,0 +1,31 @@
+# Atmospheric pollution — first visual prototype (PR #21)
+
+## Scope
+Reuses the original chunk-based SavedData and test pollution block. No real machine emissions, toxic effects, environmental damage, scrubbers, wind or water pollution are enabled yet.
+
+## Server contract
+- The original Overworld MGC2_PollutionData file and pollutionMap/x/z/level NBT format remain. Other dimensions now use separate storage. Old cross-dimension or wrongly indexed pollution cannot be identified reliably; existing entries are not silently reinterpreted.
+- Nonnegative sparse integer values; 100 is a visual reference, not a hard storage cap.
+- Once every 20 game ticks, diffuse from loaded contaminated cells above 100 toward loaded cleaner neighbors, at most 10% per neighbor; simultaneously apply deltas. Unloaded chunks are never requested. Once per 200 ticks, each loaded positive cell loses one unit naturally. These intervals and rates are provisional tuning, not approved gameplay balance.
+- Each player receives one 17 x 17 chunk snapshot per second in their own dimension (289 fixed VarInts plus dimension/center/header, normally about 300 bytes payload; up to about 1.5 KB). Entire snapshots replace previous grids; no global per-cell broadcast. Channel protocol version 1.0.1 requires matching updated client/server.
+- The existing test block emits 40 units once per second while its actual chunk is below 110. Test emissions only; removal stops emissions but leaves accumulated pollution.
+
+## Client contract
+- Bilinear sampling around chunk centers, including negative coordinates; fade between snapshots over 0.8 seconds. Clear on logout/world unload, reject wrong dimensions.
+- Air-only fog uses original color luminance and existing distances; preserve underwater/lava/powder-snow, blindness and darkness. Severe pollution approaches 32-block distant visibility where vanilla allows it. Zero/trace contamination does not modify fog.
+- Regional soft haze is an approximation, not volumetric scattering. Terrain-anchored cell centers, gentle deterministic drift, feathered procedural triangle fans, depth test and color-only writes, one private batch at AFTER_PARTICLES. No texture stretching, particle entities, custom shaders or per-chunk draw calls.
+- Client config in magneticraft2-client.toml: "Pollution graphics" = 0 (off), 1 (fog only), 2 (short 64-block haze), 3 (full 112-block haze, default). The candidate grid is bounded to 9 x 9 or 15 x 15 cells, with terrain caching refreshed at most every 10 game ticks while stationary. At most 225 x 108 vertices per frame, actually reduced by distance/strength. Shader-pack/Fabulous interoperability is unverified.
+- Local fog is currently chunk-column based (including caves/height); regional haze is surface-relative and does not model roofs, ventilation or vertical concentrations. Heightmap anchoring, cloud shape, color, density and fade ranges require in-game tuning.
+
+## Acceptance checklist
+1. Build with ./gradlew build and start a client and dedicated server with matching JARs.
+2. In a fresh creative world, find the existing test pollution block and place it in a chunk well away from origin (also test negative coordinates). Wait several seconds; compare F3 chunk coordinates and visual response.
+3. Place several sources in adjacent chunks. Walk across borders and look back from 30–100 blocks away; fog should interpolate, haze should stay over the contaminated area, no rectangular overlay or depth-write occlusion.
+4. Remove all sources; observe that emission stops but pollution remains, diffuses and slowly decays. Restart/rejoin without sources; saved pollution should appear within one second.
+5. Test water, lava, powder snow, blindness, darkness, day/night, rain, caves, first/third person, camera height, glass, translucent machinery, Fast/Fancy/Fabulous, F3+T and graphics 0/1/2/3.
+6. Two clients in different regions and dimensions; teleport, disconnect, rejoin and switch worlds. Only the local dimension's data is visible; no stale smog.
+7. Compare FPS and server MSPT with pollution off/on, clean and heavily polluted areas. Profile instead of assuming an improvement.
+8. Verify existing machine/gear renders and live menu world startup/teardown are unaffected.
+
+## Status
+Source implementation only. Full Forge compilation and in-game visual, multiplayer, persistence and performance tests are pending. The execution environment cannot resolve github.com to clone the repository or obtain Forge dependencies. No claim of merge readiness.
