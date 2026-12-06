@@ -231,6 +231,8 @@ public class CreativeTabRegistry {
                         entries.accept(ItemRegistry.ITEM_GEARBOX_WOOD.get());
                         entries.accept(ItemRegistry.ITEM_CUSTOM_GEARBOX_WOOD.get());
                         entries.accept(ItemRegistry.ITEM_LEATHER_BELT.get());
+                        entries.accept(ItemRegistry.ITEM_CHARCOAL_FILTER.get());
+                        entries.accept(ItemRegistry.ITEM_CHARCOAL_RESPIRATOR.get());
                         entries.accept(ItemRegistry.ITEM_ITEM_BELT.get());
                         entries.accept(ItemRegistry.ITEM_WATER_WHEEL_SMALL.get());
                         entries.accept(ItemRegistry.ITEM_WATER_WHEEL_LARGE.get());

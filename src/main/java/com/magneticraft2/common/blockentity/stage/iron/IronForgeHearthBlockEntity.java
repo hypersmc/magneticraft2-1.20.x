@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.iron;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.iron.IronForgeHearthBlock;
 import com.magneticraft2.common.blockentity.stage.copper.MultiblockItemPortBlockEntity;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
@@ -207,6 +208,10 @@ public final class IronForgeHearthBlockEntity extends BaseBlockEntityMagneticraf
         // An ignited fuel item continues burning even if the output fills.
         if (burnRemaining > 0) {
             burnRemaining--;
+            // The open forge bowl is one block inward. Use the plane above
+            // the bowl/support bars for the block-aligned outlet approximation.
+            if (burnRemaining % 20 == 0) PollutionGameplay.emit(level, worldPosition,
+                    worldPosition.relative(matchedFacing.getOpposite()).above(2), 1);
             heat = (int) Math.min((long) capacity, (long) heat + gain);
             changed = true;
         }
