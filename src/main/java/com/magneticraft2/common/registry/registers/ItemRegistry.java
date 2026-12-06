@@ -11,6 +11,7 @@ import com.magneticraft2.common.item.stage.copper.CopperFluidPipeItem;
 import com.magneticraft2.common.item.stage.copper.LeatherBeltItem;
 import com.magneticraft2.common.item.stage.bronze.BronzePouringLadleItem;
 import com.magneticraft2.common.item.stage.bronze.IronBloomItem;
+import com.magneticraft2.common.item.stage.bronze.CharcoalRespiratorItem;
 import com.magneticraft2.common.item.stage.iron.WroughtIronIngotItem;
 import com.magneticraft2.common.item.stage.iron.WroughtIronBarItem;
 import com.magneticraft2.common.item.stage.steel.SteelStockItem;
@@ -111,6 +112,10 @@ public class ItemRegistry {
     public static final RegistryObject<Item> ITEM_TIN_INGOT = ITEMS.register("tin_ingot", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ITEM_BRONZE_CHARGE = ITEMS.register("bronze_charge", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ITEM_BRONZE_INGOT = ITEMS.register("bronze_ingot", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ITEM_CHARCOAL_FILTER = ITEMS.register("charcoal_filter",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<CharcoalRespiratorItem> ITEM_CHARCOAL_RESPIRATOR =
+            ITEMS.register("charcoal_respirator", CharcoalRespiratorItem::new);
     public static final RegistryObject<Item> ITEM_WOODEN_GEAR_PATTERN =
             ITEMS.register("wooden_gear_pattern", () -> new Item(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> ITEM_WOODEN_BEARING_PATTERN =

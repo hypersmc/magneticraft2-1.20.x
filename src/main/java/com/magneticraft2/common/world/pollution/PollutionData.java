@@ -67,6 +67,15 @@ public class PollutionData extends SavedData {
         setPollution(pos, (int) Math.min(Integer.MAX_VALUE, (long) getPollution(pos) + amount));
     }
 
+    /** Remove only pollution which is actually present; returns units captured. */
+    public int removePollution(ChunkPos pos, int amount) {
+        if (amount <= 0) return 0;
+        int previous = getPollution(pos);
+        int removed = Math.min(previous, amount);
+        if (removed > 0) setPollution(pos, previous - removed);
+        return removed;
+    }
+
     // Package-private: used only to compute a simultaneous diffusion step.
     // The handler applies changes AFTER iterating; never mutate during iteration.
     Map<ChunkPos, Integer> cells() {

@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.bronze;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.bronze.CharcoalRetortBlock;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.blockentity.stage.copper.MultiblockItemPortBlockEntity;
@@ -182,6 +183,7 @@ public final class CharcoalRetortBlockEntity extends BaseBlockEntityMagneticraft
         // Burning fuel keeps burning even if an output becomes blocked.
         if (burnRemaining > 0) {
             burnRemaining--;
+            PollutionGameplay.emitBurnTick(level, worldPosition, burnRemaining, 1);
             setChanged();
         }
         MultiblockProcessingRecipe recipe = findRecipe();

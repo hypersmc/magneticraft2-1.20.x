@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.iron;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.iron.IronForgeHearthBlock;
 import com.magneticraft2.common.blockentity.stage.copper.MultiblockItemPortBlockEntity;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
@@ -207,6 +208,7 @@ public final class IronForgeHearthBlockEntity extends BaseBlockEntityMagneticraf
         // An ignited fuel item continues burning even if the output fills.
         if (burnRemaining > 0) {
             burnRemaining--;
+            PollutionGameplay.emitBurnTick(level, worldPosition, burnRemaining, 1);
             heat = (int) Math.min((long) capacity, (long) heat + gain);
             changed = true;
         }

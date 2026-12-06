@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.steel;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.steel.SteelProcessBlock;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.blockentity.stage.copper.MultiblockItemPortBlockEntity;
@@ -267,7 +268,17 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
         boolean changed=false,notify=false;
         int heat=Math.max(0,Math.min(HEAT_CAPACITY,heatHandler.getHeatStored()));
         if(burnRemaining>0){
-            burnRemaining--;heat=Math.min(HEAT_CAPACITY,heat+HEAT_GAIN);changed=true;
+            burnRemaining--;
+            if (burnRemaining % 20 == 0) {
+                int emissions = switch (machineName()) {
+                    case "steel_coke_oven" -> 3;
+                    case "steel_blast_furnace" -> 4;
+                    case "steel_refining_furnace" -> 2;
+                    default -> 0;
+                };
+                PollutionGameplay.emit(level, worldPosition, emissions);
+            }
+            heat=Math.min(HEAT_CAPACITY,heat+HEAT_GAIN);changed=true;
         }
         int cooled=Math.max(0,heat-HEAT_LOSS);
         changed|=cooled!=heat;heat=cooled;

@@ -36,6 +36,7 @@ public class PollutionHandler {
         // teleportation, previously saved pollution, and zero/cleared cells.
         // No global broadcasts or per-cell packets.
         for (ServerPlayer player : level.players()) {
+            PollutionGameplay.tickPlayer(level, player, data);
             ChunkPos center = player.chunkPosition();
             int[] values = new int[PollutionPacket.CELL_COUNT];
             int i = 0;

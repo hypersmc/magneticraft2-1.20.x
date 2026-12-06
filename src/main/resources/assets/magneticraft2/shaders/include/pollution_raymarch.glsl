@@ -75,7 +75,7 @@ vec2 integratePollution(vec3 nearPoint, vec3 delta, float sceneDistance) {
         // fog, clear air never contributes to opacity.
         float rangeFade = 1.0 - smoothstep(MaxDistance * 0.80, MaxDistance, t);
         vec2 air = densityAndToneAt(origin + dir * t);
-        float segment = air.x * stride * 0.085 * rangeFade;
+        float segment = air.x * stride * 0.030 * rangeFade;
         // Approximate front-weighted scattering colour without another exp
         // per ray step. This weight affects only colour, not transmittance.
         float visibility = 1.0 / (1.0 + opticalDepth + 0.5 * segment);

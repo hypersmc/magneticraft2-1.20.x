@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.stone;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.stone.PitKilnBlock;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
 import com.magneticraft2.common.registry.registers.BlockRegistry;
@@ -171,6 +172,7 @@ public class PitKilnBlockEntity extends BlockEntity {
 
         kiln.totalTime++;
         kiln.burnTime--;
+        PollutionGameplay.emitBurnTick(level, pos, kiln.burnTime, 1);
         kiln.setChanged();
 
         if (kiln.burnTime > 0) {

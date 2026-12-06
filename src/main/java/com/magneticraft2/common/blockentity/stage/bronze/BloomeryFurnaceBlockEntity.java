@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.bronze;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.bronze.BloomeryFurnaceBlock;
 import com.magneticraft2.common.blockentity.stage.copper.MultiblockItemPortBlockEntity;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
@@ -316,6 +317,7 @@ public final class BloomeryFurnaceBlockEntity extends BaseBlockEntityMagneticraf
         // Burning charcoal continues burning even when output backs up.
         if (burnRemaining>0) {
             burnRemaining--;
+            PollutionGameplay.emitBurnTick(level, worldPosition, burnRemaining, 2);
             heat=Math.min(HEAT_CAPACITY,heat+HEAT_GAIN);
             changed=true;
         }
