@@ -19,6 +19,9 @@ public class testpollutionblockentity extends BlockEntity {
         if (!(level instanceof ServerLevel serverLevel) || level.getGameTime() % 20 != 0) return;
         PollutionData pollution = PollutionData.get(serverLevel);
         ChunkPos chunk = new ChunkPos(pos);
-        if (pollution.getPollution(chunk) < 110) pollution.addPollution(chunk, 40);
+        if (pollution.getPollution(chunk) < 110) {
+            pollution.addPollution(chunk, 40);
+            pollution.refreshPlume(pos.above(), 40, level.getGameTime());
+        }
     }
 }

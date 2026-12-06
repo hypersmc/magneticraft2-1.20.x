@@ -30,6 +30,7 @@ public class PollutionHandler {
         long time = level.getGameTime();
         if (time % UPDATE_TICKS != 0) return;
         PollutionData data = PollutionData.get(level);
+        data.prunePlumes(level);
         spreadAndDecay(level, data, time % DECAY_TICKS == 0);
 
         // A complete, small replacement grid per player also handles login,
@@ -46,7 +47,8 @@ public class PollutionHandler {
                 }
             }
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                    new PollutionPacket(level.dimension().location(), center, values));
+                    new PollutionPacket(level.dimension().location(), center, values,
+                            data.plumeSnapshot(level, center, PollutionPacket.RADIUS, PollutionPacket.MAX_PLUMES)));
         }
     }
 

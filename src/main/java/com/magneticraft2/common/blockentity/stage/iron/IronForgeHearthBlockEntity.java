@@ -208,7 +208,10 @@ public final class IronForgeHearthBlockEntity extends BaseBlockEntityMagneticraf
         // An ignited fuel item continues burning even if the output fills.
         if (burnRemaining > 0) {
             burnRemaining--;
-            PollutionGameplay.emitBurnTick(level, worldPosition, burnRemaining, 1);
+            // The open forge bowl is one block inward. Use the plane above
+            // the bowl/support bars for the block-aligned outlet approximation.
+            if (burnRemaining % 20 == 0) PollutionGameplay.emit(level, worldPosition,
+                    worldPosition.relative(matchedFacing.getOpposite()).above(2), 1);
             heat = (int) Math.min((long) capacity, (long) heat + gain);
             changed = true;
         }

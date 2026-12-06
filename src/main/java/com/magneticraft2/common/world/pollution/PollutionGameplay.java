@@ -30,9 +30,17 @@ public final class PollutionGameplay {
     private PollutionGameplay() {}
 
     public static void emit(Level level, BlockPos pos, int units) {
+        emit(level, pos, null, units);
+    }
+
+    /** One persistent emission, plus its temporary local concentration. */
+    public static void emit(Level level, BlockPos pos, BlockPos outlet, int units) {
         if (units <= 0 || !(level instanceof ServerLevel server)
                 || !Magneticraft2ConfigServer.GENERAL.PollutionEmissions.get()) return;
-        PollutionData.get(server).addPollution(new ChunkPos(pos), units);
+        PollutionData data = PollutionData.get(server);
+        data.addPollution(new ChunkPos(pos), units);
+        if (outlet != null && server.hasChunkAt(outlet))
+            data.refreshPlume(outlet, units, server.getGameTime());
     }
 
     /**
@@ -41,7 +49,11 @@ public final class PollutionGameplay {
      * partial second rounds up, so short fuels cannot evade emissions.
      */
     public static void emitBurnTick(Level level, BlockPos pos, int remaining, int units) {
-        if (remaining >= 0 && remaining % 20 == 0) emit(level, pos, units);
+        emitBurnTick(level, pos, null, remaining, units);
+    }
+
+    public static void emitBurnTick(Level level, BlockPos pos, BlockPos outlet, int remaining, int units) {
+        if (remaining >= 0 && remaining % 20 == 0) emit(level, pos, outlet, units);
     }
 
     /**
@@ -51,6 +63,13 @@ public final class PollutionGameplay {
      * ventilation simulation. Noise is omitted for predictable gameplay.
      */
     public static float sampleAir(ServerLevel level, PollutionData data, double x, double y, double z) {
+        // A near-source concentration is part of the accumulated pollution,
+        // not an independently emitted second quantity. Take the stronger field.
+        return Math.max(sampleRegionalAir(level, data, x, y, z),
+                data.samplePlumes(level, x, y, z));
+    }
+
+    private static float sampleRegionalAir(ServerLevel level, PollutionData data, double x, double y, double z) {
         double gridX = (x - 8.0) / 16.0;
         double gridZ = (z - 8.0) / 16.0;
         int cx = Mth.floor(gridX), cz = Mth.floor(gridZ);

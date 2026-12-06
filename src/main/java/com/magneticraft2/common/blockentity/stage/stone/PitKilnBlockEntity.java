@@ -172,7 +172,8 @@ public class PitKilnBlockEntity extends BlockEntity {
 
         kiln.totalTime++;
         kiln.burnTime--;
-        PollutionGameplay.emitBurnTick(level, pos, kiln.burnTime, 1);
+        // Open kiln surface; only allocate the outlet on a consumed interval.
+        if (kiln.burnTime % 20 == 0) PollutionGameplay.emit(level, pos, pos.above(), 1);
         kiln.setChanged();
 
         if (kiln.burnTime > 0) {

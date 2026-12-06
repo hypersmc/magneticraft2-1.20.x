@@ -11,6 +11,9 @@
     },
     {
       "name": "PollutionField"
+    },
+    {
+      "name": "PlumeField"
     }
   ],
   "uniforms": [
@@ -87,6 +90,14 @@
       "count": 1,
       "values": [
         40
+      ]
+    },
+    {
+      "name": "HasPlumes",
+      "type": "int",
+      "count": 1,
+      "values": [
+        0
       ]
     }
   ]

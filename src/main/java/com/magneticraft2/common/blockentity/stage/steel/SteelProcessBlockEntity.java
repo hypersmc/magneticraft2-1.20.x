@@ -276,7 +276,15 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
                     case "steel_refining_furnace" -> 2;
                     default -> 0;
                 };
-                PollutionGameplay.emit(level, worldPosition, emissions);
+                if (emissions > 0) {
+                    // Coke oven has a 3x4x3 central vent; the two 5x5x5
+                    // furnaces use the central upper chimney. The existing
+                    // matched facing rotates these model-derived anchors.
+                    boolean coke = machineName().equals("steel_coke_oven");
+                    BlockPos outlet = worldPosition.relative(matchedFacing.getOpposite(), coke ? 1 : 2)
+                            .above(coke ? 4 : 5);
+                    PollutionGameplay.emit(level, worldPosition, outlet, emissions);
+                }
             }
             heat=Math.min(HEAT_CAPACITY,heat+HEAT_GAIN);changed=true;
         }

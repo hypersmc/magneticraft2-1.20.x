@@ -317,7 +317,9 @@ public final class BloomeryFurnaceBlockEntity extends BaseBlockEntityMagneticraf
         // Burning charcoal continues burning even when output backs up.
         if (burnRemaining>0) {
             burnRemaining--;
-            PollutionGameplay.emitBurnTick(level, worldPosition, burnRemaining, 2);
+            // The 5x5x5 bloomery has a central open chimney two blocks inward.
+            if (burnRemaining % 20 == 0) PollutionGameplay.emit(level, worldPosition,
+                    worldPosition.relative(matchedFacing.getOpposite(), 2).above(5), 2);
             heat=Math.min(HEAT_CAPACITY,heat+HEAT_GAIN);
             changed=true;
         }

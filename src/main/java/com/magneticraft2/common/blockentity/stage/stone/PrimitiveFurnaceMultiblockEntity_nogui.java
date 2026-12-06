@@ -251,7 +251,8 @@ public class PrimitiveFurnaceMultiblockEntity_nogui extends BaseBlockEntityMagne
             input1.shrink(1);
             input2.shrink(1);
             // Coal is a recipe input here, not a separate burn timer.
-            if (entity.formed) PollutionGameplay.emit(level, pos, 3);
+            // The octagonal furnace throat ends at model Y=32 in all four orientations.
+            if (entity.formed) PollutionGameplay.emit(level, pos, pos.above(2), 3);
 
             // Reset cook time
             entity.cookTime = 0;

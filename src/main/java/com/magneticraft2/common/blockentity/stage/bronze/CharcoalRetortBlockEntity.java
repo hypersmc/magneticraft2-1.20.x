@@ -183,7 +183,9 @@ public final class CharcoalRetortBlockEntity extends BaseBlockEntityMagneticraft
         // Burning fuel keeps burning even if an output becomes blocked.
         if (burnRemaining > 0) {
             burnRemaining--;
-            PollutionGameplay.emitBurnTick(level, worldPosition, burnRemaining, 1);
+            // 3x4x3 retort: open throat one block inward, at the top plane.
+            if (burnRemaining % 20 == 0) PollutionGameplay.emit(level, worldPosition,
+                    worldPosition.relative(matchedFacing.getOpposite()).above(4), 1);
             setChanged();
         }
         MultiblockProcessingRecipe recipe = findRecipe();

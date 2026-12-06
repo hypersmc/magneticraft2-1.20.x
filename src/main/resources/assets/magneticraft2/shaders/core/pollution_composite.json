@@ -19,6 +19,9 @@
     },
     {
       "name": "VolumeResult"
+    },
+    {
+      "name": "PlumeField"
     }
   ],
   "uniforms": [
@@ -115,6 +118,14 @@
         0.89,
         0.86,
         0.81
+      ]
+    },
+    {
+      "name": "HasPlumes",
+      "type": "int",
+      "count": 1,
+      "values": [
+        0
       ]
     }
   ]

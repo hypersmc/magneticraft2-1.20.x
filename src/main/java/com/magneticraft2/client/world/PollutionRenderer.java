@@ -59,6 +59,7 @@ public final class PollutionRenderer {
     private static final int[] HEIGHTS = new int[SIDE * SIDE];
     private static final boolean[] LOADED = new boolean[SIDE * SIDE];
     private static final int[] DENSITY = new int[SIDE * SIDE];
+    private static final PollutionPlumeTexture PLUMES = new PollutionPlumeTexture();
     private static final Matrix4f INVERSE_VIEW_PROJECTION = new Matrix4f();
     private static final BufferBuilder QUAD = new BufferBuilder(256);
 
@@ -184,6 +185,7 @@ public final class PollutionRenderer {
         fieldTick = tick;
 
         float blend = ClientPollutionData.blend();
+        boolean plumeVisible = PLUMES.update(level, center, blend);
         hasPollution = false;
         maxDensity = 0;
         loadedPollutedCells = 0;
@@ -199,7 +201,7 @@ public final class PollutionRenderer {
                 hasPollution |= density > 13;
             }
         }
-        if (!hasPollution) {
+        if (!hasPollution && !plumeVisible) {
             // Next nonempty grid must refresh terrain, even if the player
             // moved while the grid was clean.
             heightTick = Long.MIN_VALUE;
@@ -242,8 +244,8 @@ public final class PollutionRenderer {
                 }
             }
         }
-        hasPollution = visible;
-        if (!visible) return false;
+        hasPollution = visible || plumeVisible;
+        if (!hasPollution) return false;
         field.upload();
         field.setFilter(true, false);
         return true;
@@ -441,6 +443,7 @@ public final class PollutionRenderer {
                 String.format(Locale.ROOT, "  View ray %.3f | shaders %s | snapshot %s",
                         centerRayAgreement, marchShader != null && compositeShader != null ? "OK" : "missing",
                         ClientPollutionData.isCurrentWorld() ? "OK" : "missing"),
+                "  Plumes " + PLUMES.sourceCount() + " | dropped sources " + PLUMES.droppedSources(),
                 "  " + gpuField, "  " + gpuDepth, "  " + gpuOutput));
     }
 
@@ -449,6 +452,8 @@ public final class PollutionRenderer {
                                       int originX, int originZ, float timeSeconds, float range, int maxSteps) {
         shader.setSampler("SceneDepth", depthCopy.getDepthTextureId());
         shader.setSampler("PollutionField", field.getId());
+        shader.setSampler("PlumeField", PLUMES.textureIdOr(field.getId()));
+        shader.getUniform("HasPlumes").set(PLUMES.hasPlumes() ? 1 : 0);
         shader.getUniform("InverseViewProjection").set(INVERSE_VIEW_PROJECTION);
         shader.getUniform("CameraInField").set((float) (camera.x - originX),
                 (float) (camera.y - level.getMinBuildHeight()), (float) (camera.z - originZ));
@@ -499,6 +504,7 @@ public final class PollutionRenderer {
     }
 
     private static void releaseTargets() {
+        PLUMES.close();
         if (field != null) { field.close(); field = null; }
         if (volume != null) { volume.destroyBuffers(); volume = null; }
         if (depthCopy != null) { depthCopy.destroyBuffers(); depthCopy = null; }

@@ -19,7 +19,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 * @version 1.0.0
  */
 public class mgc2Network {
-    public static final String NETWORK_VERSION = "1.0.1";
+    public static final String NETWORK_VERSION = "1.0.2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(magneticraft2.MOD_ID, "network"), () -> NETWORK_VERSION,
             version -> version.equals(NETWORK_VERSION), version -> version.equals(NETWORK_VERSION)

@@ -1,5 +1,7 @@
 uniform sampler2D SceneDepth;
 uniform sampler2D PollutionField;
+uniform sampler2D PlumeField;
+uniform int HasPlumes;
 uniform mat4 InverseViewProjection;
 uniform vec3 CameraInField;
 uniform vec2 FieldSize; // block span, texel side count
@@ -29,7 +31,7 @@ float noise2(vec2 p) {
                mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
-vec2 densityAndToneAt(vec3 p) {
+vec2 regionalAirAt(vec3 p) {
     vec2 uv = p.xz / FieldSize.x;
     float edge = min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y));
     if (edge <= 0.0) return vec2(0.0, 0.5);
@@ -55,6 +57,52 @@ vec2 densityAndToneAt(vec3 p) {
     float tone = clamp(0.48 + (0.50 - n) * 1.25
                        + 0.42 * smoothstep(1.0, 24.0, h), 0.0, 1.0);
     return vec2(density, tone);
+}
+
+// Same finite support as PollutionPlume.concentration on the server.
+// A bin contains each source whose support overlaps it, including across
+// chunk boundaries. Empty bins cost one texel fetch; no global source loop.
+float localPlumeAt(vec3 p) {
+    if (HasPlumes == 0) return 0.0;
+    ivec2 cell = ivec2(floor(p.xz / 16.0));
+    int side = int(FieldSize.y);
+    if (any(lessThan(cell, ivec2(0))) || any(greaterThanEqual(cell, ivec2(side)))) return 0.0;
+    int base = cell.x * 16;
+    vec4 first = texelFetch(PlumeField, ivec2(base, cell.y), 0);
+    int count = min(8, int(floor(first.a * 255.0 + 0.5)));
+    float result = 0.0;
+    for (int i = 0; i < 8; ++i) {
+        if (i >= count) break;
+        vec4 entry = i == 0 ? first : texelFetch(PlumeField, ivec2(base + 2 * i, cell.y), 0);
+        vec3 bytes = floor(entry.rgb * 255.0 + 0.5);
+        vec2 heightBytes = floor(texelFetch(PlumeField, ivec2(base + 2 * i + 1, cell.y), 0).rg * 255.0 + 0.5);
+        float h = p.y - dot(heightBytes, vec2(1.0, 256.0));
+        if (h <= -2.0 || h >= 12.0) continue;
+        vec2 outlet = vec2(cell) * 16.0 + bytes.rg - 16.0 + 0.5;
+        vec2 offset = p.xz - outlet;
+        float radius = 3.0 + 0.35 * max(0.0, h);
+        float distanceSquared = dot(offset, offset);
+        if (distanceSquared >= radius * radius) continue;
+        float lateral = 1.0 - smoothstep(0.0, radius * radius, distanceSquared);
+        float vertical = smoothstep(-2.0, 0.0, h) * (1.0 - smoothstep(1.0, 12.0, h));
+        result = max(result, bytes.b / 100.0 * lateral * vertical);
+    }
+    // Same soft outer snapshot boundary as the regional field.
+    vec2 uv = p.xz / FieldSize.x;
+    float edge = min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y));
+    return result * smoothstep(0.0, 1.0 / FieldSize.y, edge);
+}
+
+vec2 densityAndToneAt(vec3 p) {
+    vec2 background = regionalAirAt(p);
+    if (HasPlumes == 0) return background;
+    float plume = localPlumeAt(p);
+    if (plume <= background.x) return background;
+    // Near-source concentration replaces the weaker ambient density; no
+    // extra persistent mass or additive double-counting. Fresh emissions
+    // are sootier only to the extent that the local plume dominates.
+    float dominance = (plume - background.x) / plume;
+    return vec2(plume, mix(background.y, 0.12, dominance));
 }
 
 // Both the reduced-resolution pass and exact edge resolve use this identical
