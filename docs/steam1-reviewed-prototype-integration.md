@@ -55,3 +55,8 @@ These are a Minecraft collision approximation, not a claim that VoxelShape repro
 The supplied prototype package reports 3,601 sampled poses with no unintended mesh penetration and independently checked Blender animation. Those are external prototype results.
 
 This integration has static JSON/geometry consistency checks only. Forge compilation, OBJ bake, in-game visuals, animation direction/phase, FPS, save/reload, all four orientations, teardown and multiplayer are UNVERIFIED until tested.
+
+
+## JSON mesh migration follow-up — 2026-12-11
+
+The four runtime prototype model IDs now point to self-contained `magneticraft2:mesh` indexed triangle JSONs rather than Forge OBJ wrappers. The geometry, material aliases, preview UV/light behavior, animation bindings and physical interfaces from this historical integration are retained. The complete industrial geometry has also been converted to canonical component-local JSON and split into block-local V2 candidates for all four facings, but those candidates are not activated because the inlet, shaft grid alignment, render-cell ownership and final UVs remain unresolved. The fixed prototype body is still a BER component until that ownership migration. See [the JSON mesh format and regression contract](steam-json-mesh-format.md). Full Forge build and actual model bake are unverified.

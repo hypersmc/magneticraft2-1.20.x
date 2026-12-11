@@ -361,5 +361,6 @@ public class Clientsetup {
     public static void onRegisterGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
         LOGGER.info("Registering custom geometry loaders!");
         event.register("multiblock", new MultiBlockModelLoader());
+        event.register("mesh", new com.magneticraft2.client.model.JsonMeshLoader());
     }
 }
