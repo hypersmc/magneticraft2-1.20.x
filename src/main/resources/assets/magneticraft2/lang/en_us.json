@@ -684,5 +684,21 @@
   "block.magneticraft2.steam_engine_output": "Steam Engine Crankshaft Output",
   "item.magneticraft2.steam_engine_output": "Steam Engine Crankshaft Output",
   "message.magneticraft2.steam_engine.formed": "Stationary Steam Engine formed.",
-  "message.magneticraft2.steam_engine.incomplete": "Steam Engine structure is incomplete. Check the Steam Age Visualize."
+  "message.magneticraft2.steam_engine.incomplete": "Steam Engine structure is incomplete. Check the Steam Age Visualize.",
+  "item.magneticraft2.charcoal_filter": "Charcoal Filter",
+  "item.magneticraft2.charcoal_respirator": "Charcoal Respirator",
+  "tooltip.magneticraft2.pollution.respirator_charge": "Filter life: %s/%s exposed seconds",
+  "tooltip.magneticraft2.pollution.respirator_protection": "Reduces inhaled pollution by 90% while charged.",
+  "tooltip.magneticraft2.pollution.respirator_replace": "Hold mask in main hand, filter in offhand; sneak and use to replace.",
+  "message.magneticraft2.pollution.filter_warning": "Respirator filter: %s seconds remaining.",
+  "message.magneticraft2.pollution.filter_replaced": "Respirator filter replaced.",
+  "message.magneticraft2.pollution.filter_full": "Respirator filter is already full.",
+  "message.magneticraft2.pollution.exposure.0": "Your breathing is returning to normal.",
+  "message.magneticraft2.pollution.exposure.1": "Pollution exposure: mild irritation.",
+  "message.magneticraft2.pollution.exposure.2": "Pollution exposure: breathing difficulty and fatigue.",
+  "message.magneticraft2.pollution.exposure.3": "Pollution exposure: severe fatigue and weakness.",
+  "message.magneticraft2.pollution.blower_filter_remaining": "Installed filter still has %s capture units.",
+  "message.magneticraft2.pollution.blower_mode_filter": "Air Blower: filtration mode. Sneak-use empty-handed to return to compressed air.",
+  "message.magneticraft2.pollution.blower_mode_air": "Air Blower: compressed-air mode. Installed filter retained.",
+  "message.magneticraft2.pollution.blower_status": "Filtration: running %s, filter %s/%s, chunk pollution %s."
 }
