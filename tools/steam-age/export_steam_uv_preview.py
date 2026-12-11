@@ -11,7 +11,7 @@ from itertools import product
 import math
 from pathlib import Path
 from export_steam_mesh import (GROUPS, TEXTURES, MIN_CROSS_SQ, REF, add, sub, mul,
-    dot, cross, face_cross, area, quantize, snap, rotate, ranges, read_source,
+    dot, cross, face_cross, area, quantize, f32, snap, rotate, ranges, read_source,
     to_local, from_local, validate_model, write)
 
 
@@ -76,6 +76,22 @@ def cells(tri,n,facing):
             yield cell,tuple(sub(p[:3],cell)+p[3:] for p in part),n
 
 
+def java_triangle_valid(vs):
+    """Match Java float subtraction before widening to double, and float bake.
+    JsonMeshLoader uses float[] coordinates, so q[0]-p[0] is rounded
+    before assignment to double. JsonMeshGeometry also rounds cross products.
+    This checks the identity bake used by the exported facing-specific meshes.
+    """
+    p,q,r=vs
+    u=tuple(f32(q[k]-p[k]) for k in range(3))
+    v=tuple(f32(r[k]-p[k]) for k in range(3))
+    n=cross(u,v)
+    nf=tuple(f32(f32(u[a]*v[b])-f32(u[b]*v[a])) for a,b in ((1,2),(2,0),(0,1)))
+    bake_sq=f32(f32(f32(nf[0]*nf[0])+f32(nf[1]*nf[1]))+f32(nf[2]*nf[2]))
+    return (dot(n,n)>MIN_CROSS_SQ and bake_sq>f32(MIN_CROSS_SQ)
+            and all(dot(n,w[5:])>0 for w in vs))
+
+
 class Mesh:
     def __init__(self,space,material):
         self.space=space; self.material=material; self.vertices=[]; self.faces=[]; self.index={}
@@ -97,6 +113,10 @@ class Mesh:
             # for their actual area; reject any meaningful winding change.
             if area(original)>1e-8: raise ValueError('Winding reversal: '+repr((area(original),area(xyz),original,n,normal)))
             self.lost+=area(original); self.dropped+=1; return
+        if not java_triangle_valid(vs):
+            if area(original)>1e-8:
+                raise ValueError('Non-microscopic triangle fails Java loader/bake arithmetic')
+            self.lost+=area(original); self.dropped+=1; return
         self.area+=area(xyz)
         for i,j in ((0,1),(1,2),(2,0)):
             length=math.dist(xyz[i],xyz[j]); uv=math.dist(vs[i][3:5],vs[j][3:5])
@@ -110,7 +130,10 @@ class Mesh:
     def save(self,path):
         m=dict(loader='magneticraft2:mesh',mesh_format=1,units='blocks',space=self.space,
             ambientocclusion=False,textures=TEXTURES,vertices=self.vertices,triangles=self.faces)
-        validate_model(m); write(path,m)
+        validate_model(m)
+        if not all(java_triangle_valid([m['vertices'][i] for i in f[1:]]) for f in m['triangles']):
+            raise ValueError('Java arithmetic validation failed: '+str(path))
+        write(path,m)
     def stats(self):
         return dict(triangles=len(self.faces),vertices=len(self.vertices),area=self.area,
             discarded_area=self.lost,discarded_fragments=self.dropped,max_uv_edge_error_blocks=self.max_edge_error)
