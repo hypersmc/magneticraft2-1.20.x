@@ -1,3 +1,5 @@
+> **Superseded geometry:** the enclosed transmission described below is historical. See [the corrected source-model integration](steam1-physical-source-integration.md) for the accepted exposed gear pair and current assets.
+
 # Steam I industrial physical integration — local test patch
 
 Baseline: Steel Age PR #19, `f63203450756a93214e18bb64381c685bec4be2b`.

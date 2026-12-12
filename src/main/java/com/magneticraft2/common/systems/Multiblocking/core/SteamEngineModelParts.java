@@ -76,6 +76,8 @@ public final class SteamEngineModelParts {
             new BlockPos(1,0,4),
             new BlockPos(1,0,5),
             new BlockPos(1,0,6),
+            new BlockPos(1,1,5),
+            new BlockPos(1,2,5),
             new BlockPos(2,0,0),
             new BlockPos(2,0,1),
             new BlockPos(2,0,2),

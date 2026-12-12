@@ -248,7 +248,7 @@
         },
         "symmetrical": false
       },
-      "text": "Controller is the rear-centre foundation block. Place the Steam Inlet at the upper front steam-chest pipe and connect a Steam Pipe outside that face. The Crankshaft Output remains on the flywheel side; its enclosed 1:1 offset drive meets the Steel Shaft on the standard grid. The lower front pipe is the steam exhaust, not another inlet."
+      "text": "Controller is the rear-centre foundation block. Place the Steam Inlet at the upper front steam-chest pipe and connect a Steam Pipe outside that face. The Crankshaft Output remains on the flywheel side; its exposed 1:1 reversing gear pair meets the Steel Shaft on the standard grid. The lower front pipe is the steam exhaust, not another inlet."
     },
     {
       "type": "patchouli:text",

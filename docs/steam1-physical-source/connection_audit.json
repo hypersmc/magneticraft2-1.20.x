@@ -1,0 +1,264 @@
+{
+  "counts": {
+    "baseline": 461,
+    "revised": 680,
+    "added": 252,
+    "removed": 33,
+    "modified": 5,
+    "unchanged": 423
+  },
+  "modified_names": [
+    "bearing_cap_bolt_outboard_4.65625_5.375",
+    "bearing_cap_shoulder_outboard_front",
+    "bearing_cap_shoulder_outboard_rear",
+    "bearing_removable_cap_outboard",
+    "journal_right"
+  ],
+  "contract_invariant_parts_exact": true,
+  "transmission_planar_positions": 3601,
+  "max_tooth_overlap_area": 0.0,
+  "tooth_gap_range": [
+    0.0009248099509147517,
+    0.0010448888135769466
+  ],
+  "nominal_contact_ratio": 1.0867749242105416,
+  "static_union_contacts": [
+    {
+      "a": "outboard_bearing_foot",
+      "b": "transfer_rear_foot",
+      "depth": 0.25
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "bearing_cap_shoulder_outboard_rear",
+      "depth": 0.04868531886361589
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "bearing_removable_cap_outboard",
+      "depth": 0.2866605383846873
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_output_bearing_front_07",
+      "depth": 0.06513667433932485
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_output_bearing_front_08",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_output_bearing_front_09",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_output_bearing_front_10",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_output_bearing_front_11",
+      "depth": 0.014381076344495123
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_front_support",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_housing_outboard_01",
+      "b": "bearing_cap_shoulder_outboard_rear",
+      "depth": 0.09645482469173228
+    },
+    {
+      "a": "bearing_housing_outboard_02",
+      "b": "bearing_cap_shoulder_outboard_rear",
+      "depth": 0.09645482469173228
+    },
+    {
+      "a": "bearing_housing_outboard_04",
+      "b": "bearing_cap_shoulder_outboard_front",
+      "depth": 0.09645482469173228
+    },
+    {
+      "a": "bearing_housing_outboard_05",
+      "b": "bearing_cap_shoulder_outboard_front",
+      "depth": 0.09645482469173228
+    },
+    {
+      "a": "bearing_housing_outboard_06",
+      "b": "bearing_cap_shoulder_outboard_front",
+      "depth": 0.048685318863615885
+    },
+    {
+      "a": "bearing_housing_outboard_06",
+      "b": "bearing_removable_cap_outboard",
+      "depth": 0.28666053838468675
+    },
+    {
+      "a": "bearing_housing_outboard_07",
+      "b": "bearing_removable_cap_outboard",
+      "depth": 0.19020482469173228
+    },
+    {
+      "a": "bearing_housing_outboard_07",
+      "b": "transfer_output_bearing_front_10",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_housing_outboard_07",
+      "b": "transfer_output_bearing_front_11",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_06",
+      "depth": 0.0008040617634341706
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_07",
+      "depth": 0.058795054273974835
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_08",
+      "depth": 0.0970576112186642
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_09",
+      "depth": 0.09573831232532531
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_10",
+      "depth": 0.09375
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_11",
+      "depth": 0.09375
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_front_support",
+      "depth": 0.09375
+    },
+    {
+      "a": "transfer_output_bearing_rear_07",
+      "b": "transfer_rear_support",
+      "depth": 0.03125
+    },
+    {
+      "a": "transfer_output_bearing_rear_08",
+      "b": "transfer_rear_support",
+      "depth": 0.03125
+    },
+    {
+      "a": "transfer_output_bearing_front_06",
+      "b": "transfer_front_support",
+      "depth": 0.01697741234586614
+    },
+    {
+      "a": "transfer_output_bearing_front_07",
+      "b": "transfer_front_support",
+      "depth": 0.03125
+    },
+    {
+      "a": "transfer_output_bearing_front_08",
+      "b": "transfer_front_support",
+      "depth": 0.03125
+    },
+    {
+      "a": "transfer_output_bearing_front_09",
+      "b": "transfer_front_support",
+      "depth": 0.01697741234586614
+    },
+    {
+      "a": "steam_inlet_transition_0_0",
+      "b": "steam_inlet_transition_0_1",
+      "depth": 0.004950957952826232
+    },
+    {
+      "a": "steam_inlet_transition_0_0",
+      "b": "steam_inlet_transition_0_7",
+      "depth": 0.005228367485632721
+    },
+    {
+      "a": "steam_inlet_transition_0_1",
+      "b": "steam_inlet_transition_0_2",
+      "depth": 0.0049181884642114475
+    },
+    {
+      "a": "steam_inlet_transition_0_2",
+      "b": "steam_inlet_transition_0_3",
+      "depth": 0.006897576848171884
+    },
+    {
+      "a": "steam_inlet_transition_0_3",
+      "b": "steam_inlet_transition_0_4",
+      "depth": 0.005939581941468921
+    },
+    {
+      "a": "steam_inlet_transition_0_4",
+      "b": "steam_inlet_transition_0_5",
+      "depth": 0.0067512291586224685
+    },
+    {
+      "a": "steam_inlet_transition_0_5",
+      "b": "steam_inlet_transition_0_6",
+      "depth": 0.006054209724309745
+    },
+    {
+      "a": "steam_inlet_transition_0_6",
+      "b": "steam_inlet_transition_0_7",
+      "depth": 0.006658570187290715
+    },
+    {
+      "a": "steam_inlet_transition_1_0",
+      "b": "steam_inlet_transition_1_1",
+      "depth": 0.004317255635570432
+    },
+    {
+      "a": "steam_inlet_transition_1_0",
+      "b": "steam_inlet_transition_1_7",
+      "depth": 0.005109079569360208
+    },
+    {
+      "a": "steam_inlet_transition_1_1",
+      "b": "steam_inlet_transition_1_2",
+      "depth": 0.005059138629111514
+    },
+    {
+      "a": "steam_inlet_transition_1_2",
+      "b": "steam_inlet_transition_1_3",
+      "depth": 0.006124471748983973
+    },
+    {
+      "a": "steam_inlet_transition_1_3",
+      "b": "steam_inlet_transition_1_4",
+      "depth": 0.0054023455580004065
+    },
+    {
+      "a": "steam_inlet_transition_1_4",
+      "b": "steam_inlet_transition_1_5",
+      "depth": 0.004814337862113921
+    },
+    {
+      "a": "steam_inlet_transition_1_5",
+      "b": "steam_inlet_transition_1_6",
+      "depth": 0.005560625074661568
+    },
+    {
+      "a": "steam_inlet_transition_1_6",
+      "b": "steam_inlet_transition_1_7",
+      "depth": 0.006068324160672656
+    }
+  ],
+  "interface_geometry_matches_repository": true,
+  "note": "Static contacts listed individually for inspection, not silently excluded. Original baseline static unions are unchanged. Tooth backlash is present; load/stress/deformation is not simulated."
+}
