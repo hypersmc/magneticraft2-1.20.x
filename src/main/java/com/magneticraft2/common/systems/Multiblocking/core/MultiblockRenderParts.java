@@ -114,6 +114,8 @@ public final class MultiblockRenderParts {
                         originalBlocks.get(partPos).isAir());
             } else if (machineId.equals("steel_boiler_vessel")) {
                 modelKey = SteelBoilerModelParts.key(facing, dx, dy, dz, originalBlocks.get(partPos));
+            } else if (machineId.equals("steam_engine_integrated")) {
+                modelKey = SteamEngineModelParts.integratedKey(facing, dx, dy, dz);
             } else if (machineId.equals("steam_engine")) {
                 modelKey = SteamEngineModelParts.key(facing, dx, dy, dz, originalBlocks.get(partPos));
             } else if (machineId.equals("steel_coke_oven")

@@ -4,6 +4,10 @@ import com.magneticraft2.common.block.general.GearBlock;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.blockentity.stage.steam.SteamEngineOutputBlockEntity;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
+import com.magneticraft2.common.systems.Multiblocking.core.IndustrialSteamPortShapes;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -22,10 +26,10 @@ import org.jetbrains.annotations.Nullable;
 public final class SteamEngineOutputBlock extends GearBlock {
     public SteamEngineOutputBlock(){
         super(BlockBehaviour.Properties.of().strength(5F,8F).requiresCorrectToolForDrops().noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.EAST));
+        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.EAST).setValue(SteamEngineBlock.INDUSTRIAL,false));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){
-        builder.add(FACING);
+        builder.add(FACING,SteamEngineBlock.INDUSTRIAL);
     }
     @Override protected BlockEntity createBlockEntity(BlockPos pos,BlockState state){
         return new SteamEngineOutputBlockEntity(pos,state);
@@ -34,6 +38,14 @@ public final class SteamEngineOutputBlock extends GearBlock {
         Direction face=ctx.getClickedFace();
         if(face.getAxis()==Direction.Axis.Y)face=ctx.getHorizontalDirection().getOpposite();
         return validateGearPlacement(ctx,defaultBlockState().setValue(FACING,face));
+    }
+    @Override public VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext ctx){
+        return state.getValue(SteamEngineBlock.INDUSTRIAL)
+                ?IndustrialSteamPortShapes.output(state.getValue(FACING)):super.getShape(state,level,pos,ctx);
+    }
+    @Override public VoxelShape getCollisionShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext ctx){
+        return state.getValue(SteamEngineBlock.INDUSTRIAL)
+                ?IndustrialSteamPortShapes.output(state.getValue(FACING)):super.getCollisionShape(state,level,pos,ctx);
     }
     @Override public int getPlacementGearTeeth(BlockState state){return 1;}
     @Override public boolean isShaftLikeForPlacement(BlockState state){return true;}

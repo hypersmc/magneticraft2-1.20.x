@@ -1,6 +1,7 @@
 package com.magneticraft2.common.blockentity.stage.steam;
 
 import com.magneticraft2.common.blockentity.general.GearBlockEntity;
+import com.magneticraft2.common.block.stage.steam.SteamEngineBlock;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
 import com.magneticraft2.common.systems.GEAR.GearNode;
 import com.magneticraft2.common.systems.Multiblocking.core.IMultiblockModule;
@@ -61,7 +62,11 @@ public final class SteamEngineOutputBlockEntity extends GearBlockEntity implemen
     }
     @Override public void onDeactivate(Level world,BlockPos pos){
         if(world.isClientSide)return;
-        setEngineDrive(false,0,0);formedModule=false;setChanged();
+        setEngineDrive(false,0,0);formedModule=false;
+        BlockState state=world.getBlockState(worldPosition);
+        if(state.hasProperty(SteamEngineBlock.INDUSTRIAL)&&state.getValue(SteamEngineBlock.INDUSTRIAL))
+            world.setBlock(worldPosition,state.setValue(SteamEngineBlock.INDUSTRIAL,false),Block.UPDATE_ALL);
+        setChanged();
     }
     @Override public String getModuleKey(){return "steam_engine_output";}
     @Override public BlockPos getModuleOffset(){return worldPosition;}

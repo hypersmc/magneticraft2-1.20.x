@@ -31,18 +31,20 @@ import org.jetbrains.annotations.Nullable;
 
 public final class SteamEngineBlock extends BaseBlockMagneticraft2 {
     public static final BooleanProperty IS_FORMED=BooleanProperty.create("is_formed");
+    // Old saved block states default to false; new industrial formations opt in.
+    public static final BooleanProperty INDUSTRIAL=BooleanProperty.create("industrial");
     public SteamEngineBlock(){
         super(BlockBehaviour.Properties.of().strength(5F,8F).requiresCorrectToolForDrops().noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.SOUTH).setValue(IS_FORMED,false));
+        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.SOUTH).setValue(IS_FORMED,false).setValue(INDUSTRIAL,false));
     }
     @Override public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx){
-        return defaultBlockState().setValue(FACING,ctx.getHorizontalDirection()).setValue(IS_FORMED,false);
+        return defaultBlockState().setValue(FACING,ctx.getHorizontalDirection()).setValue(IS_FORMED,false).setValue(INDUSTRIAL,false);
     }
     @Override public BlockState rotate(BlockState state,LevelAccessor level,BlockPos pos,Rotation r){
-        return state.setValue(FACING,r.rotate(state.getValue(FACING))).setValue(IS_FORMED,false);
+        return state.setValue(FACING,r.rotate(state.getValue(FACING))).setValue(IS_FORMED,false).setValue(INDUSTRIAL,false);
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){
-        super.createBlockStateDefinition(b);b.add(FACING,IS_FORMED);
+        super.createBlockStateDefinition(b);b.add(FACING,IS_FORMED,INDUSTRIAL);
     }
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,Player player,
             InteractionHand hand,BlockHitResult hit){

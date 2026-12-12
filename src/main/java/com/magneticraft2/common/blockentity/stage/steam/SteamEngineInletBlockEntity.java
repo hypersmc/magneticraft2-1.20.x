@@ -1,6 +1,7 @@
 package com.magneticraft2.common.blockentity.stage.steam;
 
 import com.magneticraft2.common.block.stage.steam.SteamEngineInletBlock;
+import com.magneticraft2.common.block.stage.steam.SteamEngineBlock;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
 import com.magneticraft2.common.systems.Multiblocking.core.IMultiblockModule;
 import net.minecraft.core.BlockPos;
@@ -35,7 +36,8 @@ public final class SteamEngineInletBlockEntity extends BlockEntity implements IM
         formedModule=false;
         BlockState state=world.getBlockState(worldPosition);
         if(state.hasProperty(SteamEngineInletBlock.FORMED))
-            world.setBlock(worldPosition,state.setValue(SteamEngineInletBlock.FORMED,false),Block.UPDATE_ALL);
+            world.setBlock(worldPosition,state.setValue(SteamEngineInletBlock.FORMED,false)
+                    .setValue(SteamEngineBlock.INDUSTRIAL,false),Block.UPDATE_ALL);
         setChanged();sync();
     }
     @Override public String getModuleKey(){return "steam_engine_inlet";}

@@ -2,7 +2,8 @@
   "multipart": [
     {
       "when": {
-        "facing": "north"
+        "facing": "north",
+        "industrial": "false"
       },
       "apply": {
         "model": "magneticraft2:block/steam_engine_inlet"
@@ -10,7 +11,8 @@
     },
     {
       "when": {
-        "facing": "east"
+        "facing": "east",
+        "industrial": "false"
       },
       "apply": {
         "model": "magneticraft2:block/steam_engine_inlet",
@@ -19,7 +21,8 @@
     },
     {
       "when": {
-        "facing": "south"
+        "facing": "south",
+        "industrial": "false"
       },
       "apply": {
         "model": "magneticraft2:block/steam_engine_inlet",
@@ -28,11 +31,48 @@
     },
     {
       "when": {
-        "facing": "west"
+        "facing": "west",
+        "industrial": "false"
       },
       "apply": {
         "model": "magneticraft2:block/steam_engine_inlet",
         "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "industrial": "true"
+      },
+      "apply": {
+        "model": "magneticraft2:multiblock/steam_engine_integrated/south/part_-1_3_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "industrial": "true"
+      },
+      "apply": {
+        "model": "magneticraft2:multiblock/steam_engine_integrated/east/part_0_3_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "industrial": "true"
+      },
+      "apply": {
+        "model": "magneticraft2:multiblock/steam_engine_integrated/north/part_1_3_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "industrial": "true"
+      },
+      "apply": {
+        "model": "magneticraft2:multiblock/steam_engine_integrated/west/part_0_3_-1"
       }
     }
   ]

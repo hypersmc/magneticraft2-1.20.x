@@ -61,6 +61,9 @@ public final class SteamEngineBlockEntity extends BaseBlockEntityMagneticraft2 i
     }
     public boolean isFormed(){return formed;}
     public boolean isRunning(){return running;}
+    private boolean usesIntegratedGeometry(){
+        return "magneticraft2:steam_engine_integrated".equals(voxelProfileName);
+    }
     public Direction getFacing(){return getBlockState().hasProperty(SteamEngineBlock.FACING)
             ?getBlockState().getValue(SteamEngineBlock.FACING):Direction.SOUTH;}
 
@@ -105,10 +108,20 @@ public final class SteamEngineBlockEntity extends BaseBlockEntityMagneticraft2 i
         if(nowRunning!=running){running=nowRunning;sync();}else setChanged();
 
         if(useMilli>0 && level.getGameTime()%10L==0L){
-            BlockPos exhaust=localOffset(0,3,5);
-            ((net.minecraft.server.level.ServerLevel)level).sendParticles(ParticleTypes.CLOUD,
-                    exhaust.getX()+0.5,exhaust.getY()+0.4,exhaust.getZ()+0.5,
-                    2,0.12,0.08,0.12,0.015);
+            if(usesIntegratedGeometry()){
+                // Actual lower exhaust opening: SOUTH source (.75,1.25,0)
+                // relative to the controller corner. Rotate about its centre.
+                Direction forward=getFacing(), right=forward.getCounterClockWise();
+                double x=worldPosition.getX()+0.5+0.25*right.getStepX()-0.58*forward.getStepX();
+                double z=worldPosition.getZ()+0.5+0.25*right.getStepZ()-0.58*forward.getStepZ();
+                ((net.minecraft.server.level.ServerLevel)level).sendParticles(ParticleTypes.CLOUD,
+                        x,worldPosition.getY()+1.25,z,2,0.065,0.04,0.065,0.015);
+            }else{
+                BlockPos exhaust=localOffset(0,3,5);
+                ((net.minecraft.server.level.ServerLevel)level).sendParticles(ParticleTypes.CLOUD,
+                        exhaust.getX()+0.5,exhaust.getY()+0.4,exhaust.getZ()+0.5,
+                        2,0.12,0.08,0.12,0.015);
+            }
         }
     }
 
@@ -161,25 +174,30 @@ public final class SteamEngineBlockEntity extends BaseBlockEntityMagneticraft2 i
 
         BlockState state=level.getBlockState(worldPosition);
         level.setBlock(worldPosition,state.setValue(SteamEngineBlock.IS_FORMED,true)
-                .setValue(SteamEngineBlock.FACING,matchedFacing),Block.UPDATE_ALL);
-        MultiblockRenderParts.assign(level,worldPosition,controller,"steam_engine",
+                .setValue(SteamEngineBlock.FACING,matchedFacing)
+                .setValue(SteamEngineBlock.INDUSTRIAL,usesIntegratedGeometry()),Block.UPDATE_ALL);
+        MultiblockRenderParts.assign(level,worldPosition,controller,
+                usesIntegratedGeometry()?"steam_engine_integrated":"steam_engine",
                 matchedFacing,renderAirAnchors,voxelProfileName);
         requestModelDataUpdate();sync();return controller;
     }
 
     private void configureModules(){
         if(level==null)return;
-        Direction inletFacing=matchedFacing.getClockWise();
+        boolean integrated=usesIntegratedGeometry();
+        Direction inletFacing=integrated?matchedFacing.getOpposite():matchedFacing.getClockWise();
         Direction outputFacing=matchedFacing.getCounterClockWise();
         if(inletPos!=null&&level.hasChunkAt(inletPos)){
             BlockState s=level.getBlockState(inletPos);
             if(s.is(BlockRegistry.STEAM_ENGINE_INLET.get()))
-                level.setBlock(inletPos,s.setValue(SteamEngineInletBlock.FACING,inletFacing),Block.UPDATE_ALL);
+                level.setBlock(inletPos,s.setValue(SteamEngineInletBlock.FACING,inletFacing)
+                        .setValue(SteamEngineBlock.INDUSTRIAL,integrated),Block.UPDATE_ALL);
         }
         if(outputPos!=null&&level.hasChunkAt(outputPos)){
             BlockState s=level.getBlockState(outputPos);
             if(s.is(BlockRegistry.STEAM_ENGINE_OUTPUT.get())&&s.hasProperty(DirectionalBlock.FACING))
-                level.setBlock(outputPos,s.setValue(DirectionalBlock.FACING,outputFacing),Block.UPDATE_ALL);
+                level.setBlock(outputPos,s.setValue(DirectionalBlock.FACING,outputFacing)
+                        .setValue(SteamEngineBlock.INDUSTRIAL,integrated),Block.UPDATE_ALL);
             if(level.getBlockEntity(outputPos) instanceof SteamEngineOutputBlockEntity out)out.updateGearNetwork();
         }
     }

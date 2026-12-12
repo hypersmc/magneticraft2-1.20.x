@@ -20,6 +20,8 @@ public final class SteamEngineBlockEntityRenderer
         implements BlockEntityRenderer<SteamEngineBlockEntity> {
     private static final ResourceLocation VISUAL =
             new ResourceLocation("magneticraft2","steam_engine");
+    private static final ResourceLocation INTEGRATED_VISUAL =
+            new ResourceLocation("magneticraft2","steam_engine_integrated");
 
     public SteamEngineBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -47,8 +49,16 @@ public final class SteamEngineBlockEntityRenderer
                     engine.isRunning()?AnimationDefinition.State.RUNNING:AnimationDefinition.State.STOPPED);
             if(engine.isOutputOverloadedForAnimation())
                 states.add(AnimationDefinition.State.OVERLOADED);
-            AnimationFrame frame=new AnimationFrame(Map.of("steam_engine_output",angle),states);
-            MachineVisualRenderer.renderScene(VISUAL,frame,state,pose,buffers,light,overlay);
+            boolean integrated=state.getValue(SteamEngineBlock.INDUSTRIAL);
+            // Gear V2 angles are measured about the positive world axis.
+            // Convert to canonical local +X before driving the actual 1:1
+            // reversing gear pair, with no second simulation or clock.
+            float localAngle=angle*facing.getCounterClockWise().getAxisDirection().getStep();
+            AnimationFrame frame=new AnimationFrame(integrated
+                    ?Map.of("steam_engine_output",localAngle,"steam_engine_crank",-localAngle)
+                    :Map.of("steam_engine_output",angle),states);
+            MachineVisualRenderer.renderScene(integrated?INTEGRATED_VISUAL:VISUAL,
+                    frame,state,pose,buffers,light,overlay);
         }finally{pose.popPose();}
     }
 }

@@ -202,7 +202,7 @@
       "multiblock": {
         "pattern": [
           [
-            "_____",
+            "___I_",
             "_____",
             "_____",
             "_____",
@@ -212,7 +212,7 @@
           ],
           [
             "B___B",
-            "B___I",
+            "B____",
             "B___B",
             "B___B",
             "BPPPB",
@@ -248,7 +248,7 @@
         },
         "symmetrical": false
       },
-      "text": "Controller is the rear-centre foundation block. For this prototype pass the Steam Inlet sits on the cylinder-side wall and the Crankshaft Output sits at the flywheel/output station. Both remain real blocks after formation so Steam Pipe and Steel Shaft connections stay physical."
+      "text": "Controller is the rear-centre foundation block. Place the Steam Inlet at the upper front steam-chest pipe and connect a Steam Pipe outside that face. The Crankshaft Output remains on the flywheel side; its enclosed 1:1 offset drive meets the Steel Shaft on the standard grid. The lower front pipe is the steam exhaust, not another inlet."
     },
     {
       "type": "patchouli:text",
