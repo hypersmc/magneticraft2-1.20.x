@@ -1,3 +1,5 @@
+> **Superseded geometry:** see [Minecraft-style integration](steam1-minecraft-style-integration.md) for the revised source model, simpler transmission and current native assets. The physical interfaces remain unchanged.
+
 # Steam I — corrected source-model integration
 
 Supersedes the terminal enclosed offset-drive geometry in `docs/steam1-integrated-ports.md` and the previous procedural `export_steam_integrated.py` output. Source: `Steam_I_Physical_Connection_Correction.zip`, reviewed source supplied by the project owner. Archive SHA-256: `d759c4a1e83868cd5438a79ce00b4ceb776b5a3298f9fad297e2f08be943af0c`. All 68 manifest entries verified; original ZIP is retained separately, not added to the runtime resource tree. The exact source connection contract, mechanical reports and export report are in `docs/steam1-physical-source/`.

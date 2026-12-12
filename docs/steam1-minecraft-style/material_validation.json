@@ -1,0 +1,30 @@
+{
+  "baseline_materials": 22,
+  "revised_materials": 22,
+  "all_original_material_definitions_identical": true,
+  "names": [
+    "structure \u2014 untextured",
+    "foundation \u2014 untextured",
+    "cylinder \u2014 untextured",
+    "guide \u2014 untextured",
+    "bearing \u2014 untextured",
+    "industrial_steel \u2014 neutral untextured",
+    "cover \u2014 neutral untextured",
+    "steam_chest \u2014 neutral untextured",
+    "pipe \u2014 neutral untextured",
+    "fastener \u2014 neutral untextured",
+    "journal \u2014 untextured",
+    "output \u2014 untextured",
+    "cheek \u2014 untextured",
+    "crankpin \u2014 untextured",
+    "flywheel \u2014 untextured",
+    "piston \u2014 untextured",
+    "piston_rod \u2014 untextured",
+    "crosshead \u2014 untextured",
+    "crosshead_pin \u2014 untextured",
+    "small_end \u2014 untextured",
+    "rod_shank \u2014 untextured",
+    "big_end \u2014 untextured"
+  ],
+  "note": "Original neutral industrial source materials retained. No procedural replacement textures. Blockbench swatches encode the same uniform palette for face assignment."
+}
