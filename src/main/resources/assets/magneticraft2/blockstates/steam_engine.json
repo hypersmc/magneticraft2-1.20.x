@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "facing=north,is_formed=false,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_controller"
+    },
+    "facing=north,is_formed=false,industrial=true": {
+      "model": "magneticraft2:block/steam_engine_controller"
+    },
+    "facing=south,is_formed=false,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_controller",
+      "y": 180
+    },
+    "facing=south,is_formed=false,industrial=true": {
+      "model": "magneticraft2:block/steam_engine_controller",
+      "y": 180
+    },
+    "facing=east,is_formed=false,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_controller",
+      "y": 90
+    },
+    "facing=east,is_formed=false,industrial=true": {
+      "model": "magneticraft2:block/steam_engine_controller",
+      "y": 90
+    },
+    "facing=west,is_formed=false,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_controller",
+      "y": 270
+    },
+    "facing=west,is_formed=false,industrial=true": {
+      "model": "magneticraft2:block/steam_engine_controller",
+      "y": 270
+    },
+    "facing=north,is_formed=true,industrial=false": {
+      "model": "magneticraft2:multiblock/steam_engine_north"
+    },
+    "facing=north,is_formed=true,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/north/part_0_0_0"
+    },
+    "facing=south,is_formed=true,industrial=false": {
+      "model": "magneticraft2:multiblock/steam_engine_south"
+    },
+    "facing=south,is_formed=true,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/south/part_0_0_0"
+    },
+    "facing=east,is_formed=true,industrial=false": {
+      "model": "magneticraft2:multiblock/steam_engine_east"
+    },
+    "facing=east,is_formed=true,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/east/part_0_0_0"
+    },
+    "facing=west,is_formed=true,industrial=false": {
+      "model": "magneticraft2:multiblock/steam_engine_west"
+    },
+    "facing=west,is_formed=true,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/west/part_0_0_0"
+    }
+  }
+}

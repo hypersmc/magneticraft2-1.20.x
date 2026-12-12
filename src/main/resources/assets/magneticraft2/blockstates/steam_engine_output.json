@@ -1,0 +1,47 @@
+{
+  "variants": {
+    "facing=north,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_output"
+    },
+    "facing=east,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_output",
+      "y": 90
+    },
+    "facing=south,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_output",
+      "y": 180
+    },
+    "facing=west,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_output",
+      "y": 270
+    },
+    "facing=up,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_output",
+      "x": 270
+    },
+    "facing=down,industrial=false": {
+      "model": "magneticraft2:block/steam_engine_output",
+      "x": 90
+    },
+    "facing=east,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/south/part_2_2_5"
+    },
+    "facing=north,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/east/part_5_2_-2"
+    },
+    "facing=west,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/north/part_-2_2_-5"
+    },
+    "facing=south,industrial=true": {
+      "model": "magneticraft2:multiblock/steam_engine_integrated/west/part_-5_2_2"
+    },
+    "facing=up,industrial=true": {
+      "model": "magneticraft2:block/steam_engine_output",
+      "x": 270
+    },
+    "facing=down,industrial=true": {
+      "model": "magneticraft2:block/steam_engine_output",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "name": "Bronze Foundry - Brickworks Factory",
+  "enabled": true,
+  "camera": {
+    "position": {
+      "x": -8.5,
+      "y": 56,
+      "z": 6.5
+    },
+    "yaw": 177,
+    "pitch": 6,
+    "rotation": {
+      "enabled": false,
+      "degreesPerSecond": 0
+    }
+  },
+  "world": {
+    "timeOfDay": 6000,
+    "daylightCycle": false,
+    "randomTickSpeed": 3
+  },
+  "limits": {
+    "maxWorldMiB": 32,
+    "maxStoredChunks": 48,
+    "renderDistanceChunks": 3,
+    "simulationDistanceChunks": 5,
+    "initialSpawnRadiusChunks": 3
+  }
+}

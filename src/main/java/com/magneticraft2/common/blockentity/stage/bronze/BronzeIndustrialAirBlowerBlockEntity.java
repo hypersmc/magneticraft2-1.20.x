@@ -5,6 +5,8 @@ import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2
 import com.magneticraft2.common.blockentity.stage.copper.MechanicalInputModuleBlockEntity;
 import com.magneticraft2.common.blockentity.stage.stone.BellowsMultiblockModuleEntity;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
+import com.magneticraft2.common.registry.registers.ItemRegistry;
+import com.magneticraft2.common.world.pollution.PollutionData;
 import com.magneticraft2.common.systems.GEAR.GearNetworkManager;
 import com.magneticraft2.common.systems.GEAR.GearNode;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockController;
@@ -26,6 +28,9 @@ import com.magneticraft2.common.systems.PRESSURE.IPressureStorage;
 import com.magneticraft2.common.utils.MultiBlockProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -66,6 +71,8 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
     public static final int AIR_CAPACITY = 16;
     public static final int TRANSFER_RATE = 1;
     public static final int PUMP_INTERVAL = 5;
+    private static final int FILTER_INTERVAL = 10;
+    private static final int FILTER_CAPACITY = 240;
     public static final float MIN_RPM = 16.0F;
     public static final float TORQUE_DEMAND = 5.0F;
     private static final float EPS = 0.01F;
@@ -75,6 +82,9 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
     private java.util.List<BlockPos> renderAirAnchors = java.util.List.of();
     @Nullable private VoxelShape collision, selection;
     private int pumpProgress;
+    private final ChunkPos pollutionChunk;
+    private boolean filterMode;
+    private int filterRemaining;
     // Share the same per-game-tick extraction budget across automatic transfer
     // and integrations querying the Forge capability repeatedly.
     private long lastOutputTick = Long.MIN_VALUE;
@@ -89,11 +99,11 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
         @Override public int extractPressure(int units, boolean simulate) {
             return drainAir(units, simulate);
         }
-        @Override public int getPressureStored() { return formed ? pressureHandler.getPressureStored() : 0; }
+        @Override public int getPressureStored() { return formed && !filterMode ? pressureHandler.getPressureStored() : 0; }
         @Override public int getMaxPressureStored() { return AIR_CAPACITY; }
-        @Override public boolean canSend() { return formed; }
+        @Override public boolean canSend() { return formed && !filterMode; }
         @Override public boolean canReceive() { return false; }
-        @Override public boolean setSend(boolean val) { return val && formed; }
+        @Override public boolean setSend(boolean val) { return val && formed && !filterMode; }
         @Override public boolean setReceive(boolean val) { return !val; }
     });
 
@@ -105,6 +115,7 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
 
     public BronzeIndustrialAirBlowerBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.BRONZE_INDUSTRIAL_AIR_BLOWER_BE.get(), pos, state);
+        pollutionChunk = new ChunkPos(pos);
         menuProvider = null;
     }
 
@@ -139,7 +150,7 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
     }
 
     private int drainAir(int units, boolean simulate) {
-        if (level == null || !formed || units <= 0) return 0;
+        if (level == null || !formed || filterMode || units <= 0) return 0;
         long tick = level.getGameTime();
         int spent = lastOutputTick == tick ? outputThisTick : 0;
         int permitted = Math.min(units, Math.max(0, TRANSFER_RATE - spent));
@@ -196,10 +207,13 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
         }
         // Buffered air is still available after drive stops. No free air can be
         // produced by passive neighbor queries or on the client.
-        transferAir();
+        if (!filterMode) transferAir();
         MechanicalInputModuleBlockEntity module = getMechanicalInput();
         GearNode node = module == null ? null : module.getOrCreateGearNode();
-        boolean room = pressureHandler.getPressureStored() < AIR_CAPACITY;
+        PollutionData filterData = filterMode && filterRemaining > 0 && level instanceof ServerLevel server
+                ? PollutionData.get(server) : null;
+        boolean room = filterMode ? filterData != null && filterData.getPollution(pollutionChunk) > 0
+                : pressureHandler.getPressureStored() < AIR_CAPACITY;
         // Qualify raw speed to prevent Mechanical Power overload on/off oscillation.
         boolean canAttempt = room && node != null && node.getSpeed() >= MIN_RPM
                 && node.getTorque() + EPS >= TORQUE_DEMAND;
@@ -213,12 +227,23 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
             pumpProgress = 0;
             return;
         }
-        if (++pumpProgress < PUMP_INTERVAL) {
+        if (++pumpProgress < (filterMode ? FILTER_INTERVAL : PUMP_INTERVAL)) {
             setChanged();
             if (level.getGameTime() % 20L == 0L) sync();
             return;
         }
         pumpProgress = 0;
+        if (filterMode) {
+            // Use the same supplied mechanical load as compression. Spend
+            // capacity only on pollution actually captured, never create AIR.
+            int removed = filterData == null ? 0 : filterData.removePollution(pollutionChunk, 1);
+            if (removed > 0) {
+                filterRemaining -= removed;
+                setChanged();
+                if (filterRemaining == 0 || level.getGameTime() % 20L == 0L) sync();
+            }
+            return;
+        }
         int gained = pressureHandler.receivePressure(1, false);
         if (gained > 0) {
             transferAir();
@@ -230,6 +255,33 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
     @Override protected void interactableNoGui(BlockState state, Level world, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
         if (world.isClientSide || !formed) return;
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(ItemRegistry.ITEM_CHARCOAL_FILTER.get())) {
+            if (filterRemaining > 0) {
+                player.displayClientMessage(Component.translatable(
+                        "message.magneticraft2.pollution.blower_filter_remaining", filterRemaining), true);
+            } else {
+                if (!player.getAbilities().instabuild) held.shrink(1);
+                filterRemaining = FILTER_CAPACITY;
+                setFilterMode(true);
+                player.displayClientMessage(Component.translatable(
+                        "message.magneticraft2.pollution.blower_mode_filter"), true);
+            }
+            return;
+        }
+        if (held.isEmpty() && player.isShiftKeyDown() && (filterMode || filterRemaining > 0)) {
+            setFilterMode(!filterMode);
+            player.displayClientMessage(Component.translatable(filterMode
+                    ? "message.magneticraft2.pollution.blower_mode_filter"
+                    : "message.magneticraft2.pollution.blower_mode_air"), true);
+            return;
+        }
+        if (filterMode && world instanceof ServerLevel server) {
+            player.displayClientMessage(Component.translatable(
+                    "message.magneticraft2.pollution.blower_status", running, filterRemaining,
+                    FILTER_CAPACITY, PollutionData.get(server).getPollution(pollutionChunk)), false);
+            return;
+        }
         MechanicalInputModuleBlockEntity module = getMechanicalInput();
         GearNode node = module == null ? null : module.getOrCreateGearNode();
         GearNetworkManager.MechanicalLoadState load =
@@ -254,6 +306,14 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
                 String.format(Locale.ROOT, "%.1f", node == null ? 0F : node.getTorque()),
                 String.format(Locale.ROOT, "%.1f", TORQUE_DEMAND),
                 load.supplied(), load.active()), false);
+    }
+
+    private void setFilterMode(boolean enabled) {
+        filterMode = enabled;
+        pumpProgress = 0;
+        running = false;
+        releaseLoad();
+        sync();
     }
 
     @Override protected @Nullable MultiblockStructure identifyMultiblockStructure(Level world,
@@ -327,7 +387,10 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
         collision = MultiblockVoxelNbt.read(tag, "v2_voxel_collision");
         selection = MultiblockVoxelNbt.read(tag, "v2_voxel_selection");
         pressureHandler.setPressure(Math.max(0, Math.min(AIR_CAPACITY, pressureHandler.getPressureStored())));
-        pumpProgress = Math.max(0, Math.min(PUMP_INTERVAL - 1, tag.getInt("AirPumpProgress")));
+        filterMode = tag.getBoolean("PollutionFilterMode");
+        filterRemaining = Math.max(0, Math.min(FILTER_CAPACITY, tag.getInt("PollutionFilterRemaining")));
+        pumpProgress = Math.max(0, Math.min((filterMode ? FILTER_INTERVAL : PUMP_INTERVAL) - 1,
+                tag.getInt("AirPumpProgress")));
         lastOutputTick = Long.MIN_VALUE;
         outputThisTick = 0;
         running = false; // Never restore an assumed mechanical supply after reload.
@@ -339,6 +402,8 @@ public final class BronzeIndustrialAirBlowerBlockEntity extends BaseBlockEntityM
         MultiblockVoxelNbt.write(tag, "v2_voxel_collision", collision);
         MultiblockVoxelNbt.write(tag, "v2_voxel_selection", selection);
         tag.putInt("AirPumpProgress", pumpProgress);
+        tag.putBoolean("PollutionFilterMode", filterMode);
+        tag.putInt("PollutionFilterRemaining", filterRemaining);
     }
     @Override public CompoundTag sync() {
         setChanged();

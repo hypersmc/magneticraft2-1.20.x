@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.copper;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.copper.MechanicalSifterBlock;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.magneticraft2;
@@ -398,6 +399,7 @@ public class MechanicalSifterBlockEntity
         }
 
         sieveMesh.completeBatch();
+        if (PollutionGameplay.isAbrasive(level, worldPosition)) sieveMesh.completeBatch();
         activeRecipeId = null;
         pendingByproduct = false;
         processTime = 0;

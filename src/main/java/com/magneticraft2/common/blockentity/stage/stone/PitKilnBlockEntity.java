@@ -1,5 +1,6 @@
 package com.magneticraft2.common.blockentity.stage.stone;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.stone.PitKilnBlock;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
 import com.magneticraft2.common.registry.registers.BlockRegistry;
@@ -171,6 +172,8 @@ public class PitKilnBlockEntity extends BlockEntity {
 
         kiln.totalTime++;
         kiln.burnTime--;
+        // Open kiln surface; only allocate the outlet on a consumed interval.
+        if (kiln.burnTime % 20 == 0) PollutionGameplay.emit(level, pos, pos.above(), 1);
         kiln.setChanged();
 
         if (kiln.burnTime > 0) {

@@ -1,6 +1,7 @@
 package com.magneticraft2.common.blockentity.stage.stone;
 
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.general.BlueprintMultiblock;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.recipe.stage.stone.primitive_furnace_multiblockrecipe;
@@ -249,6 +250,9 @@ public class PrimitiveFurnaceMultiblockEntity_nogui extends BaseBlockEntityMagne
             // Consume inputs
             input1.shrink(1);
             input2.shrink(1);
+            // Coal is a recipe input here, not a separate burn timer.
+            // The octagonal furnace throat ends at model Y=32 in all four orientations.
+            if (entity.formed) PollutionGameplay.emit(level, pos, pos.above(2), 3);
 
             // Reset cook time
             entity.cookTime = 0;
