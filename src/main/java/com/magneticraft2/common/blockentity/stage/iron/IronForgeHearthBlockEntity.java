@@ -1,9 +1,11 @@
 package com.magneticraft2.common.blockentity.stage.iron;
 
+import com.magneticraft2.common.world.pollution.PollutionGameplay;
 import com.magneticraft2.common.block.stage.iron.IronForgeHearthBlock;
 import com.magneticraft2.common.blockentity.stage.copper.MultiblockItemPortBlockEntity;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
+import com.magneticraft2.common.registry.registers.ItemRegistry;
 import com.magneticraft2.common.recipe.multiblock.MultiblockProcessingRecipe;
 import com.magneticraft2.common.systems.material.HotBloomWorkpiece;
 import com.magneticraft2.common.recipe.multiblock.MultiblockRecipeHandler;
@@ -173,6 +175,8 @@ public final class IronForgeHearthBlockEntity extends BaseBlockEntityMagneticraf
 
     private static int fuelTime(ItemStack stack) {
         if (stack.isEmpty() || !stack.getCraftingRemainingItem().isEmpty()) return 0;
+        // Reuse Metallurgical Coke's established long firebox burn.
+        if (stack.is(ItemRegistry.ITEM_METALLURGICAL_COKE.get())) return 3200;
         return Math.max(0, ForgeHooks.getBurnTime(stack, RecipeType.SMELTING));
     }
 
@@ -204,6 +208,10 @@ public final class IronForgeHearthBlockEntity extends BaseBlockEntityMagneticraf
         // An ignited fuel item continues burning even if the output fills.
         if (burnRemaining > 0) {
             burnRemaining--;
+            // The open forge bowl is one block inward. Use the plane above
+            // the bowl/support bars for the block-aligned outlet approximation.
+            if (burnRemaining % 20 == 0) PollutionGameplay.emit(level, worldPosition,
+                    worldPosition.relative(matchedFacing.getOpposite()).above(2), 1);
             heat = (int) Math.min((long) capacity, (long) heat + gain);
             changed = true;
         }
@@ -212,6 +220,9 @@ public final class IronForgeHearthBlockEntity extends BaseBlockEntityMagneticraf
         heat = cooled;
 
         MultiblockProcessingRecipe recipe = findRecipe();
+        if (HotBloomWorkpiece.isSteelReheatRecipe(recipe))
+            threshold = Math.max(threshold,
+                    Magneticraft2ConfigCommon.GENERAL.HearthSteelHeatingThreshold.get());
         ItemStack candidate = itemHandler.getStackInSlot(0);
         // If a datapack replaces our batch recipe with a material-conversion
         // recipe, do not produce hot wrought stock or skip thermal accounting.

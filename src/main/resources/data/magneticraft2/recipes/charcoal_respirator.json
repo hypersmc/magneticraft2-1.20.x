@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "BFB",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "magneticraft2:bronze_ingot"
+    },
+    "F": {
+      "item": "magneticraft2:charcoal_filter"
+    }
+  },
+  "result": {
+    "item": "magneticraft2:charcoal_respirator",
+    "count": 1
+  }
+}

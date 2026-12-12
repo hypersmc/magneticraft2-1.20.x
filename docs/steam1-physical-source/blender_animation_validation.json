@@ -1,0 +1,13 @@
+{
+  "frames": 181,
+  "degrees_per_frame": 2,
+  "max_errors_blocks": {
+    "output_axis": 0.0,
+    "output_counter_rotation": 0.0,
+    "rod_length": 4.4107441032892325e-07,
+    "rod_big_end_to_crankpin": 5.331201499700045e-07,
+    "rod_small_end_to_crosshead": 0.0,
+    "piston_axis": 0.0
+  },
+  "note": "Actual evaluated Blender parent transforms, including analytic drivers; Blender float32 precision."
+}

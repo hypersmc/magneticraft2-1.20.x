@@ -1,0 +1,38 @@
+{
+  "groups": [
+    {
+      "group": "FIXED",
+      "before": 6900,
+      "after": 6384,
+      "reduction_percent": 7.4782608695652115
+    },
+    {
+      "group": "CRANK",
+      "before": 3560,
+      "after": 1832,
+      "reduction_percent": 48.539325842696634
+    },
+    {
+      "group": "SLIDER",
+      "before": 286,
+      "after": 286,
+      "reduction_percent": 0.0
+    },
+    {
+      "group": "ROD",
+      "before": 192,
+      "after": 192,
+      "reduction_percent": 0.0
+    },
+    {
+      "group": "OUTPUT",
+      "before": 2544,
+      "after": 568,
+      "reduction_percent": 77.67295597484276
+    }
+  ],
+  "moving_before": 6582,
+  "moving_after": 2878,
+  "moving_reduction_percent": 56.27468854451534,
+  "counting_method": "Blender Boolean-cleaned triangulated meshes, same export stage. User native JSON integration count 13398 is a different stage; native Java exporter not run."
+}

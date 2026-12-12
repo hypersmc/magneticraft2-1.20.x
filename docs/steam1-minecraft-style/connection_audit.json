@@ -1,0 +1,198 @@
+{
+  "counts": {
+    "baseline": 680,
+    "revised": 434,
+    "added": 158,
+    "removed": 404,
+    "modified": 24,
+    "unchanged": 252
+  },
+  "modified_names": [
+    "flywheel_hub",
+    "flywheel_rim_00",
+    "flywheel_rim_01",
+    "flywheel_rim_02",
+    "flywheel_rim_03",
+    "flywheel_rim_04",
+    "flywheel_rim_05",
+    "flywheel_rim_06",
+    "flywheel_rim_07",
+    "flywheel_rim_08",
+    "flywheel_rim_09",
+    "flywheel_rim_10",
+    "flywheel_rim_11",
+    "flywheel_spoke_0",
+    "flywheel_spoke_1",
+    "flywheel_spoke_2",
+    "flywheel_spoke_3",
+    "flywheel_spoke_4",
+    "flywheel_spoke_5",
+    "flywheel_spoke_6",
+    "flywheel_spoke_7",
+    "transfer_input_root",
+    "transfer_output_journal",
+    "transfer_output_root"
+  ],
+  "contract_invariant_parts_exact": true,
+  "transmission_planar_positions": 3601,
+  "max_tooth_overlap_area": 0.0,
+  "tooth_gap_range": [
+    0.0009895791100381613,
+    0.0054104372461429365
+  ],
+  "nominal_contact_ratio": 1.1723958511548813,
+  "static_union_contacts": [
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_output_bearing_front_0",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_housing_outboard_00",
+      "b": "transfer_output_bearing_front_2",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_housing_outboard_07",
+      "b": "transfer_output_bearing_front_0",
+      "depth": 0.0625
+    },
+    {
+      "a": "steam_chest_base_flange",
+      "b": "exhaust_chest_flange_0",
+      "depth": 0.06351632680257732
+    },
+    {
+      "a": "steam_chest_base_flange",
+      "b": "exhaust_chest_flange_1",
+      "depth": 0.0625
+    },
+    {
+      "a": "steam_chest_base_flange",
+      "b": "exhaust_chest_flange_2",
+      "depth": 0.0625
+    },
+    {
+      "a": "steam_chest_removable_lid",
+      "b": "inlet_drop_0",
+      "depth": 0.1875
+    },
+    {
+      "a": "steam_chest_removable_lid",
+      "b": "inlet_drop_1",
+      "depth": 0.07456984487516306
+    },
+    {
+      "a": "steam_chest_removable_lid",
+      "b": "inlet_drop_2",
+      "depth": 0.0625
+    },
+    {
+      "a": "steam_chest_removable_lid",
+      "b": "inlet_drop_3",
+      "depth": 0.0625
+    },
+    {
+      "a": "exhaust_support_post",
+      "b": "exhaust_support_clamp_0",
+      "depth": 0.0625
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_0",
+      "depth": 0.09375
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_1",
+      "depth": 0.0061146856444933406
+    },
+    {
+      "a": "bearing_removable_cap_outboard",
+      "b": "transfer_output_bearing_front_2",
+      "depth": 0.12216399279267105
+    },
+    {
+      "a": "transfer_rear_support",
+      "b": "transfer_output_bearing_rear_2",
+      "depth": 0.03125
+    },
+    {
+      "a": "transfer_front_support",
+      "b": "transfer_output_bearing_front_0",
+      "depth": 0.03125
+    },
+    {
+      "a": "transfer_front_support",
+      "b": "transfer_output_bearing_front_1",
+      "depth": 0.03125
+    },
+    {
+      "a": "transfer_front_support",
+      "b": "transfer_output_bearing_front_2",
+      "depth": 0.03125
+    },
+    {
+      "a": "inlet_drop_0",
+      "b": "inlet_chest_square_flange_0",
+      "depth": 0.0625
+    },
+    {
+      "a": "inlet_drop_1",
+      "b": "inlet_chest_square_flange_1",
+      "depth": 0.0625
+    },
+    {
+      "a": "inlet_drop_2",
+      "b": "inlet_chest_square_flange_2",
+      "depth": 0.0625
+    },
+    {
+      "a": "inlet_drop_3",
+      "b": "inlet_chest_square_flange_3",
+      "depth": 0.0625
+    },
+    {
+      "a": "exhaust_chest_neck_0",
+      "b": "exhaust_chest_flange_0",
+      "depth": 0.125
+    },
+    {
+      "a": "exhaust_chest_neck_1",
+      "b": "exhaust_chest_flange_1",
+      "depth": 0.125
+    },
+    {
+      "a": "exhaust_chest_neck_2",
+      "b": "exhaust_chest_flange_2",
+      "depth": 0.125
+    },
+    {
+      "a": "exhaust_chest_neck_3",
+      "b": "exhaust_chest_flange_3",
+      "depth": 0.125
+    },
+    {
+      "a": "exhaust_boundary_pipe_0",
+      "b": "exhaust_boundary_flange_0",
+      "depth": 0.18802011195614154
+    },
+    {
+      "a": "exhaust_boundary_pipe_1",
+      "b": "exhaust_boundary_flange_1",
+      "depth": 0.18802011195614154
+    },
+    {
+      "a": "exhaust_boundary_pipe_2",
+      "b": "exhaust_boundary_flange_2",
+      "depth": 0.1875
+    },
+    {
+      "a": "exhaust_boundary_pipe_3",
+      "b": "exhaust_boundary_flange_3",
+      "depth": 0.1875
+    }
+  ],
+  "interface_geometry_matches_repository": true,
+  "note": "Static contacts listed individually for inspection, not silently excluded. Original baseline static unions are unchanged. Tooth backlash is present; load/stress/deformation is not simulated."
+}

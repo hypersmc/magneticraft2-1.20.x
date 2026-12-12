@@ -1,0 +1,156 @@
+{
+  "repository": "hypersmc/magneticraft2-1.20.x",
+  "branch": "feature/steel-age-foundations",
+  "pr": 19,
+  "commit": "7884c354ef068e57578244b0b26936ae79b20743",
+  "axes": "source X width / Y up / Z length, blocks; canonical SOUTH",
+  "controller_cell": [
+    2,
+    0,
+    0
+  ],
+  "envelope": [
+    5,
+    4,
+    7
+  ],
+  "crank_axis_yz": [
+    2.125,
+    5.25
+  ],
+  "cylinder_axis_xy": [
+    1.5,
+    2.125
+  ],
+  "stroke": 1,
+  "rod_length": 2.5,
+  "crank_throw": 0.5,
+  "wheel_diameter": 3.25,
+  "wheel_center": [
+    3.5,
+    2.125,
+    5.25
+  ],
+  "output": {
+    "cell": [
+      4,
+      2,
+      5
+    ],
+    "controller_relative_cell": [
+      2,
+      2,
+      5
+    ],
+    "face_center": [
+      5,
+      2.5,
+      5.5
+    ],
+    "outward": [
+      1,
+      0,
+      0
+    ],
+    "shaft_section_pixels": [
+      2,
+      2
+    ],
+    "phase_degrees": "-crank_degrees",
+    "count_external_outputs": 1
+  },
+  "inlet": {
+    "cell": [
+      1,
+      3,
+      0
+    ],
+    "controller_relative_cell": [
+      -1,
+      3,
+      0
+    ],
+    "face_center": [
+      1.5,
+      3.5,
+      0
+    ],
+    "outward": [
+      0,
+      0,
+      -1
+    ],
+    "flange_outer_pixels": [
+      8,
+      8
+    ],
+    "flange_opening_pixels": [
+      6,
+      6
+    ],
+    "flange_depth_pixels": 2,
+    "count_functional_inlets": 1
+  },
+  "exhaust": {
+    "face_center": [
+      2.75,
+      1.25,
+      0
+    ],
+    "outward": [
+      0,
+      0,
+      -1
+    ],
+    "network": "none; atmospheric only"
+  },
+  "transmission": {
+    "type": "exposed parallel-axis spur pair",
+    "teeth": [
+      12,
+      12
+    ],
+    "ratio": -1,
+    "centres_yz": [
+      [
+        2.125,
+        5.25
+      ],
+      [
+        2.5,
+        5.5
+      ]
+    ],
+    "centre_distance": 0.45069390943299864,
+    "pitch_radius": 0.22534695471649932,
+    "root_radius": 0.1924838571536765,
+    "tip_radius": 0.2553932153453659,
+    "pressure_angle_degrees": 25,
+    "face_x": [
+      3.984375,
+      4.234375
+    ],
+    "face_width": 0.25,
+    "output_bearing_x": [
+      [
+        3.90625,
+        3.96875
+      ],
+      [
+        4.6875,
+        4.8125
+      ]
+    ],
+    "nominal_involute_contact_ratio": 1.0867749242105416,
+    "backlash_parameter": 0.002
+  },
+  "direct_drive_conflict": {
+    "required_axis_shift_yz": [
+      0.375,
+      0.25
+    ],
+    "wheel_top_at_target_axis": 4.125,
+    "excess_height": 0.125,
+    "centreline_change_applied": false
+  }
+}

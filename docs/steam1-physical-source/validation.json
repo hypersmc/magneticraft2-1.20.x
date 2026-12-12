@@ -1,0 +1,57 @@
+{
+  "method": "FCL convex-solid mesh collision at 0.1 degree increments, inclusive 0..360; minimum mesh distances sampled at 1 degree. Same convex components as Blender renders. Static/static unions and same rigid-group unions are intentional and excluded. Face-touching sliding/attachment contacts are allowed. Penetration threshold 1e-7 blocks. Not a formal continuous collision proof.",
+  "samples": 3601,
+  "rod_length_max_error": 4.440892098500626e-16,
+  "bounds_min": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "bounds_max": [
+    5.0,
+    3.8318561769548887,
+    7.0
+  ],
+  "minimum_distances_blocks": {
+    "big_end_cheek": [
+      0.125,
+      0.0
+    ],
+    "rod_journal": [
+      0.3983960719832309,
+      152.0
+    ],
+    "rod_flywheel": [
+      1.5,
+      0.0
+    ],
+    "wheel_foundation": [
+      0.2499999999999991,
+      135.0
+    ],
+    "wheel_bearing": [
+      0.09375,
+      0.0
+    ],
+    "journal_bearing": [
+      0.004347894168556841,
+      157.0
+    ],
+    "piston_chamber": [
+      0.05625000000000013,
+      180.0
+    ],
+    "wheel_all_fixed": [
+      0.03125,
+      0.0
+    ],
+    "pin_head_guides": [
+      0.03125,
+      0.0
+    ]
+  },
+  "unexpected_collisions": {},
+  "coaxiality": "Piston and crosshead translations have fixed X=1.5,Y=2.125 by construction. Main journals/hub axes are X at Y=2.125,Z=5.25; new output axis X at Y=2.5,Z=5.5.",
+  "crosshead_capture": "Shoe ends stay Z=2.125..3.375 within guides Z=2..3.5. Side cheeks occupy X=1.25..1.375 and 1.625..1.75 between channel lips Y=2..2.25.",
+  "crank_offset": 0.5
+}

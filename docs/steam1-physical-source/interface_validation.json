@@ -1,0 +1,16 @@
+{
+  "positions": 3601,
+  "pin_visibility_rays": 32409,
+  "pin_occlusions": [],
+  "output_endpoint_error": 9.930136612989092e-16,
+  "crosshead_travel": [
+    2.25,
+    3.25
+  ],
+  "stroke": 1.0,
+  "inlet_flange_face_matches_repository": true,
+  "new_pipe_centreline_samples": 202,
+  "bore_obstructions": [],
+  "disconnected_added_fixed_parts": [],
+  "note": "References are external test objects, excluded from engine envelope. Static contact graph checks support attachment; it is not a stress analysis. Centreline test does not certify pressure-flow behaviour."
+}

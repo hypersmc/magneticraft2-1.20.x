@@ -1,0 +1,10 @@
+{
+  "format": "magneticraft2:machine_visual",
+  "format_version": 1,
+  "animation": "magneticraft2:steam_engine_integrated",
+  "angle_channels": {
+    "steam_engine_output": "steam_engine_output",
+    "steam_engine_crank": "steam_engine_crank"
+  },
+  "integer_channels": {}
+}
