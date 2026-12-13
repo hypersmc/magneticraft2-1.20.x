@@ -1,6 +1,6 @@
 # Steam S1-A — formed firebox fuel automation
 
-Base: merged Steel #19, Steam roadmap commit `6d52fc7f47de9826b5945651b5d7bee94c6fb1e9`. Source implementation; runtime acceptance pending.
+Base: merged Steel #19, Steam roadmap commit `6d52fc7f47de9826b5945651b5d7bee94c6fb1e9`. Source implementation at `f1dca4cdf332bc55544b9fca0dc5a7624948321c`; player acceptance checklist passed 12/12 on 2026-12-13.
 
 ## Scope and design
 
@@ -8,7 +8,7 @@ Current master already has pipe-fed water through `FluidPipeNetwork` and the phy
 
 One virtual ingress slot accepts compatible solid fuel into the existing vessel-owned mixed FIFO. It deliberately presents no readable or extractable storage; the aggregate capacity remains 16 queued items, excluding the current burning item. It uses exactly the same solid-fuel validation and queue admission as manual loading. Simulation calculates the accepted count before mutation; actual insertion marks the vessel dirty and returns a remainder without modifying the offered stack. The existing server tick owns ignition, water/flue interlocks, heat headroom and consumption. No new ticker, second inventory, NBT fields, registry IDs, block geometry, boiler rates, Steam Engine I assets or water/pressure changes. Existing manual extinguish is not a latched shutdown: another queued fuel can ignite once allowed.
 
-## Acceptance checklist (not yet run in Minecraft)
+## Extended regression checklist
 
 1. Build on JDK17 with `./gradlew build`; run existing `sh tools/steel-age/check-steam0b-warmup.sh` and `node tools/steam-age/check-boiler-fuel-intake.mjs`.
 2. Form the boiler and V2 firebox in each orientation; install chimney and service fittings. Connect the existing water pump and Copper Water Pipe to the visible outer water flange; verify correct and wrong side, full tank, disconnect and reload.
@@ -22,4 +22,23 @@ One virtual ingress slot accepts compatible solid fuel into the existing vessel-
 
 ## Limits
 
-This is source-level integration, not in-game verified. Full Forge build unavailable in the container (GitHub DNS failure); direct arm and hopper interoperability, full fluid and fuel regression, and appearance remain player tests. No new PR opened or master changed by this slice.
+Player-reported in-game acceptance covers the twelve tests below. Full Forge build was not independently performed by the assistant; the extended cases above (including all orientations, chunk boundaries, dedicated multiplayer and measured FPS/TPS) are not established by this report. Visual redesign is a separate workstream. No new PR opened or master changed by this slice.
+
+## Player acceptance — 2026-12-13
+
+12/12 passed, as reported by the player:
+
+- [x] Existing water pump automatically fills the boiler
+- [x] Mechanical Transfer Arm inserts coal through the firebox door
+- [x] Hopper pointing into the firebox inserts fuel
+- [x] Incorrect faces reject insertion
+- [x] Non-fuel items are rejected
+- [x] Full queue rejects excess fuel without losing items
+- [x] Dry boiler queues fuel without igniting it
+- [x] Adding water allows queued fuel to ignite
+- [x] Mixed manual and automated fuel insertion works
+- [x] Save/reload preserves queued fuel
+- [x] Dismantling returns unburned queued fuel exactly once
+- [x] Boiler successfully powers Steam Engine I
+
+S1-A is player-accepted. Next gameplay milestone: S2 steam distribution and control; audit existing network split/merge, conservation and pipe rupture before adding an isolation valve or network pressure instrument.
