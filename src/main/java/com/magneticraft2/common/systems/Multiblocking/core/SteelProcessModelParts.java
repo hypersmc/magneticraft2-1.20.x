@@ -10,6 +10,35 @@ import net.minecraft.core.Direction;
 public final class SteelProcessModelParts {
     private SteelProcessModelParts() {}
 
+    // Versioned so already-formed ovens retain their original baked parts and voxels.
+    public static final String COKE_R05_PROFILE = "magneticraft2:steel_coke_oven_r05";
+
+    public static String cokeIntegratedKey(Direction facing, int dx, int dy, int dz) {
+        if (!facing.getAxis().isHorizontal())
+            throw new IllegalArgumentException("Coke Oven facing must be horizontal");
+        int cx = switch (facing) {
+            case NORTH -> -dx;
+            case EAST -> -dz;
+            case WEST -> dz;
+            default -> dx;
+        };
+        int cz = switch (facing) {
+            case NORTH -> -dz;
+            case EAST -> dx;
+            case WEST -> -dx;
+            default -> dz;
+        };
+        if (cx < -1 || cx > 1 || dy < 0 || dy > 3 || cz < -2 || cz > 0)
+            throw new IllegalArgumentException("Coke Oven cell outside blueprint: " + dx + "," + dy + "," + dz);
+        String prefix = "steel_coke_oven_r05/" + facing.getName() + "/";
+        if (dy == 1 && cz == 0) {
+            if (cx == -1) return prefix + "port_input";
+            if (cx == 1) return prefix + "port_output";
+        }
+        // Construction AIR cells are legal here; formation validates the opted-in anchors.
+        return prefix + "part_" + dx + "_" + dy + "_" + dz;
+    }
+
     public static String key(String machine, Direction facing, int dx, int dy,
                              int dz, boolean originalAir, boolean foundation) {
         if (!facing.getAxis().isHorizontal()) {

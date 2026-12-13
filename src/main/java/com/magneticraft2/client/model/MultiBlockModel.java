@@ -14,6 +14,7 @@ import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -48,9 +49,21 @@ public class MultiBlockModel extends BakedModelWrapper<BakedModel> {
 
         var manager = Minecraft.getInstance().getModelManager();
         BakedModel part = manager.getModel(location);
+        // Only R05 real item ports compose their original vanilla-textured base
+        // with an oven-owned overlay. No replacement port or duplicate model.
+        boolean cokePort = path.startsWith("multiblock/steel_coke_oven_r05/")
+                && (path.endsWith("/port_input") || path.endsWith("/port_output"));
         if (part == null || part == manager.getMissingModel() || part == this) {
-            return List.of();
+            return cokePort ? super.getQuads(state, side, random, extraData, renderType) : List.of();
         }
-        return part.getQuads(state, side, random, extraData, renderType);
+        List<BakedQuad> overlay = part.getQuads(state, side, random, extraData, renderType);
+        if (!cokePort) return overlay;
+        List<BakedQuad> base = super.getQuads(state, side, random, extraData, renderType);
+        if (overlay.isEmpty()) return base;
+        if (base.isEmpty()) return overlay;
+        List<BakedQuad> composed = new ArrayList<>(base.size() + overlay.size());
+        composed.addAll(base);
+        composed.addAll(overlay);
+        return composed;
     }
 }

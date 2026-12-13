@@ -166,6 +166,8 @@ public class Clientsetup {
         event.registerBlockEntityRenderer(BlockEntityRegistry.MECHANICAL_INPUT_MODULE_BE.get(), MechanicalInputModuleBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.MECHANICAL_SIFTER_BE.get(), MechanicalSifterBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE_BE.get(), SteamEngineBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityRegistry.STEEL_PROCESS_BE.get(),
+                com.magneticraft2.client.render.blocks.stage.steel.CokeOvenHeatingRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.BRONZE_MOLD_TABLE_BE.get(), BronzeMoldTableRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.BRONZE_FOUNDRY_BE.get(), BronzeFoundryRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.BRONZE_MECHANICAL_LATHE_BE.get(), BronzeMechanicalLatheRenderer::new);

@@ -35,7 +35,12 @@ for(const [id,info] of Object.entries(machines)){
   const bp=json(data+"multiblocks/"+id+"_"+dir+".json");
   assert.equal(bp.name,id+"_"+dir);
   assert.deepEqual(bp.structure.dimensions,info.dims);
-  assert.equal(bp.settings.voxel_profile,"magneticraft2:"+id);
+  assert.equal(bp.settings.voxel_profile,"magneticraft2:"+
+    (id==="steel_coke_oven"?id+"_r05":id));
+  if(id==="steel_coke_oven"){
+   const [x,z]={south:[0,-1],west:[1,0],north:[0,1],east:[-1,0]}[dir];
+   assert.deepEqual(bp.settings.render_air_anchors,[1,2,3].map(y=>[x,y,z]));
+  }
   const count=(c)=>Object.values(bp.structure.layout).flat(2).filter(x=>x===c).length;
   assert.equal(count("C"),1);assert.equal(count("U"),1);assert.equal(count("O"),1);
   assert.equal(count("Y"),info.slag?1:0);
@@ -48,13 +53,22 @@ for(const [id,info] of Object.entries(machines)){
   (id==="steel_coke_oven"?"Steel Coke Oven":id==="steel_blast_furnace"?"Steel Blast Furnace":"Steel Refining Furnace"));
  assert(page);
  assert.deepEqual(page.multiblock.pattern,toBook(south,info.dims));
- const profile=json(data+"multiblock_voxels/"+id+".json");
+ const profile=json(data+"multiblock_voxels/"+
+   (id==="steel_coke_oven"?id+"_r05":id)+".json");
  assert.equal(profile.unit,"model_pixels");
  assert.deepEqual(profile.collision,profile.selection);
  const occupied=Object.values(south.structure.layout).flat(2).filter(x=>x!=="A").length;
- assert.equal(profile.collision.length,occupied+(info.air?
-  (id==="steel_refining_furnace"?9:5):0));
- assert.deepEqual(south.settings.render_air_anchors,info.air?[[0,1,0]]:[]);
+ if(id==="steel_coke_oven"){
+  assert.equal(occupied,33);
+  assert(profile.collision.length>0&&profile.collision.length<=512);
+  assert.deepEqual(south.settings.render_air_anchors,[[0,1,-1],[0,2,-1],[0,3,-1]]);
+  const legacy=json(data+"multiblock_voxels/"+id+".json");
+  assert.equal(legacy.collision.length,occupied,"Legacy formed oven profile must remain available");
+ } else {
+  assert.equal(profile.collision.length,occupied+(info.air?
+   (id==="steel_refining_furnace"?9:5):0));
+  assert.deepEqual(south.settings.render_air_anchors,info.air?[[0,1,0]]:[]);
+ }
  assert(profile.collision.every(b=>b.every(n=>Number.isInteger(n))));
  const craft=json(data+"recipes/"+id+".json");
  assert.equal(craft.result.item,"magneticraft2:"+id);
