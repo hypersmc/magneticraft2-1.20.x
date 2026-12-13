@@ -19,6 +19,7 @@ import com.magneticraft2.common.systems.steam.BoilerAssemblyHost;
 import com.magneticraft2.common.systems.steam.BoilerAssemblyRecovery;
 import com.magneticraft2.common.systems.steam.BoilerFireboxLayout;
 import com.magneticraft2.common.systems.steam.BoilerFireboxInstallation;
+import com.magneticraft2.common.systems.steam.BoilerWarmup;
 import com.magneticraft2.common.utils.MultiBlockProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +34,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,6 +42,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.common.util.BlockSnapshot;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -60,6 +66,7 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
     @Nullable private BlockPos vesselPosition;
     @Nullable private UUID vesselIdentity;
     @Nullable private VoxelShape collision, selection;
+    private LazyOptional<IItemHandler> fuelInput = LazyOptional.of(FuelInput::new);
 
     public BoilerFireboxBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.BOILER_FIREBOX_BE.get(), pos, state);
@@ -72,6 +79,81 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
     @Nullable public UUID vesselIdentity() { return vesselIdentity; }
     @Nullable public VoxelShape localCollision() { return collision; }
     @Nullable public VoxelShape localSelection() { return selection; }
+
+    /** Resolve the current owner on every transaction; never retain a vessel
+     * handler across chunk unload, dismantling or a different assembly. */
+    @Nullable
+    private SteelBoilerVesselBlockEntity fuelVessel() {
+        if (!formed || isRemoved() || !(level instanceof ServerLevel server)
+                || !server.hasChunkAt(worldPosition)
+                || server.getBlockEntity(worldPosition) != this) return null;
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof BoilerFireboxFrontBlock)
+                || !state.getValue(BoilerFireboxFrontBlock.IS_FORMED)
+                || state.getValue(BoilerFireboxFrontBlock.FACING) != facing) return null;
+        SteelBoilerVesselBlockEntity vessel = BoilerFireboxInstallation.vesselFromClick(server, worldPosition);
+        return vessel != null && vessel.isFormed() && !vessel.isRemoved()
+                && vessel.getBlockState().getValue(SteelBoilerVesselBlock.FACING) == facing
+                && BoilerFireboxInstallation.linkedFirebox(server, vessel) == this ? vessel : null;
+    }
+
+    @Override
+    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            // No unsided fallback: arms and hoppers must use the actual door.
+            return side == facing && fuelVessel() != null ? fuelInput.cast() : LazyOptional.empty();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    private void resetFuelInput() {
+        fuelInput.invalidate();
+        fuelInput = LazyOptional.of(FuelInput::new);
+    }
+
+    @Override public void invalidateCaps() {
+        super.invalidateCaps();
+        fuelInput.invalidate();
+    }
+
+    @Override public void reviveCaps() {
+        super.reviveCaps();
+        resetFuelInput();
+    }
+
+    /**
+     * One virtual ingress slot, not a second inventory. The mixed-fuel FIFO
+     * lives in BoilerWarmup and is never exposed for extraction or mutation.
+     */
+    private final class FuelInput implements IItemHandler {
+        private final UUID assemblyId = identity;
+        private void checkSlot(int slot) {
+            if (slot != 0) throw new IndexOutOfBoundsException("Firebox fuel input slot " + slot);
+        }
+        @Override public int getSlots() { return 1; }
+        @Override public @NotNull ItemStack getStackInSlot(int slot) {
+            checkSlot(slot);
+            return ItemStack.EMPTY; // virtual insertion port; no readable inventory
+        }
+        @Override public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+            checkSlot(slot);
+            if (!assemblyId.equals(identity)) return stack;
+            SteelBoilerVesselBlockEntity vessel = fuelVessel();
+            return vessel == null ? stack : vessel.warmup().insertFuel(BoilerFireboxBlockEntity.this, stack, simulate);
+        }
+        @Override public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+            checkSlot(slot);
+            return ItemStack.EMPTY;
+        }
+        @Override public int getSlotLimit(int slot) {
+            checkSlot(slot);
+            return BoilerWarmup.FUEL_QUEUE_LIMIT;
+        }
+        @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+            checkSlot(slot);
+            return BoilerWarmup.acceptsFuel(stack);
+        }
+    }
 
     public void use(Player player) { use(player, InteractionHand.MAIN_HAND); }
     public void use(Player player, InteractionHand hand) {
@@ -176,7 +258,7 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
         List<BlockSnapshot> snapshots = new ArrayList<>(ownCells.size());
         for (BlockPos pos : ownCells) snapshots.add(BlockSnapshot.create(server.dimension(), server, pos));
         MultiblockController candidate = new MultiblockController(structure);
-        // No item/fluid modules belong to this inert extension.
+        // No separate item/fluid storage modules; fuel enters the formed front.
         if (!candidate.createStructure(server, worldPosition)) {
             message(player, "materials"); return null;
         }
@@ -186,6 +268,7 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
             message(player, "protected"); return null;
         }
         identity = UUID.randomUUID();
+        resetFuelInput();
         vesselPosition = vesselPos.immutable();
         vesselIdentity = vessel.boilerAssemblyId();
         facing = direction;
@@ -231,6 +314,7 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
         if (!formed) return Map.of();
         Map<BlockPos, BlockState> originals = new LinkedHashMap<>(boilerOriginalBlocks());
         formed = false;
+        fuelInput.invalidate();
         if (getMultiblockController() != null) {
             getMultiblockController().setFormed(false);
             getMultiblockController().getBlockMap().clear();
@@ -245,7 +329,13 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
         super.load(tag);
         MultiblockPersistentData saved = loadMultiblockData(tag);
         blueprint = saved.blueprintName(); model = saved.replacementModel(); formed = saved.formed();
-        if (tag.hasUUID("FireboxAssemblyId")) identity = tag.getUUID("FireboxAssemblyId");
+        if (tag.hasUUID("FireboxAssemblyId")) {
+            UUID savedIdentity = tag.getUUID("FireboxAssemblyId");
+            if (!identity.equals(savedIdentity)) {
+                identity = savedIdentity;
+                resetFuelInput();
+            }
+        }
         vesselPosition = tag.contains("FireboxVesselPos") ? BlockPos.of(tag.getLong("FireboxVesselPos")) : null;
         vesselIdentity = tag.hasUUID("FireboxVesselId") ? tag.getUUID("FireboxVesselId") : null;
         Direction decoded = Direction.byName(tag.getString("FireboxFacing"));

@@ -44,7 +44,7 @@ import java.util.List;
  */
 public final class BoilerWarmup implements IFluidHandler {
     private static final String NBT = "BoilerWarmup";
-    private static final int FUEL_QUEUE_LIMIT = 16;
+    public static final int FUEL_QUEUE_LIMIT = 16;
     private final SteelBoilerVesselBlockEntity owner;
     private BoilerWarmupState state = new BoilerWarmupState();
     private BoilerSteamState steam = new BoilerSteamState();
@@ -246,11 +246,14 @@ public final class BoilerWarmup implements IFluidHandler {
         return count;
     }
 
-    private int enqueueFuel(ItemStack offered) {
+    public static boolean acceptsFuel(ItemStack stack) { return fuelTicks(stack) > 0; }
+
+    /** The same bounded FIFO is used by both hand loading and logistics. */
+    private int enqueueFuel(ItemStack offered, boolean simulate) {
         int room = FUEL_QUEUE_LIMIT - queuedFuelItems();
         if (room <= 0 || fuelTicks(offered) <= 0) return 0;
         int accepted = Math.min(room, offered.getCount());
-        if (accepted <= 0) return 0;
+        if (accepted <= 0 || simulate) return accepted;
 
         ItemStack queued = offered.copy();
         queued.setCount(accepted);
@@ -264,6 +267,26 @@ public final class BoilerWarmup implements IFluidHandler {
         }
         fuelQueue.add(queued);
         return accepted;
+    }
+
+    /**
+     * Input-only logistics transaction. The linked firebox is the physical
+     * port; the vessel remains the sole owner of fuel, persistence and burn.
+     * Enqueuing never ignites fuel: the existing server tick checks interlocks
+     * and heat headroom, including for fuel inserted while the boiler is dry.
+     */
+    public ItemStack insertFuel(BoilerFireboxBlockEntity front, ItemStack offered, boolean simulate) {
+        if (offered.isEmpty()) return ItemStack.EMPTY;
+        ServerLevel level = server();
+        if (level == null || front.isRemoved() || BoilerWarmupParameters.rules() == null
+                || BoilerFireboxInstallation.linkedFirebox(level, owner) != front) return offered;
+        int accepted = enqueueFuel(offered, simulate);
+        if (accepted == 0) return offered;
+        if (!simulate) owner.setChanged();
+        if (accepted == offered.getCount()) return ItemStack.EMPTY;
+        ItemStack remainder = offered.copy();
+        remainder.shrink(accepted);
+        return remainder;
     }
 
     private boolean startNextQueuedFuel(BoilerWarmupParameters.Rules rules) {
@@ -393,7 +416,7 @@ public final class BoilerWarmup implements IFluidHandler {
             return;
         }
 
-        int accepted = enqueueFuel(held);
+        int accepted = enqueueFuel(held, false);
         if (accepted <= 0) {
             tell(player, "Firebox fuel queue is full ("
                     + queuedFuelItems() + "/" + FUEL_QUEUE_LIMIT + ")");

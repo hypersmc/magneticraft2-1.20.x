@@ -103,7 +103,7 @@
     {
       "type": "patchouli:text",
       "title": "Water and heat warm-up",
-      "text": "The formed firebox is now the active combustion side of the Steam Age boiler. Install all three chimney sections, fit the Water Inlet, Steam Outlet and Safety Service Mount, then continue with the warm-up pages below. The same vessel now supports pipe-fed water, a 16-item manual fuel queue, visible combustion, HEAT-to-Steam conversion, local boiler pressure, a working gauge/relief valve and pressure-driven Steam output."
+      "text": "The formed firebox is now the active combustion side of the Steam Age boiler. Install all three chimney sections, fit the Water Inlet, Steam Outlet and Safety Service Mount, then continue with the warm-up pages below. The same vessel now supports pipe-fed water, a 16-item shared fuel queue, visible combustion, HEAT-to-Steam conversion, local boiler pressure, a working gauge/relief valve and pressure-driven Steam output."
     },
     {
       "type": "patchouli:text",
@@ -122,8 +122,13 @@
     },
     {
       "type": "patchouli:text",
+      "title": "Automated fuel intake",
+      "text": "A formed, linked Firebox Front accepts solid fuel from its OUTWARD door face. Aim a Mechanical Transfer Arm at that face, or test a hopper pointing into it. Other faces and unsided access are closed. All insertion uses the same 16-item queue as manual loading; excess fuel stays with the sender. The port never extracts fuel. A dry boiler or blocked chimney may queue fuel, but ignition waits for the existing interlocks."
+    },
+    {
+      "type": "patchouli:text",
       "title": "Read and stop",
-      "text": "Use an empty hand on the firebox, vessel or water inlet to read water, HEAT, current fuel ticks and queued fuel count. Sneak-use the FIREBOX with an empty hand to extinguish the CURRENT item; its unspent burn budget is lost, but queued unburned fuel remains. If an interlock is missing, queued fuel waits without being consumed. HEAT is an abstract energy budget, NOT temperature."
+      "text": "Use an empty hand on the firebox, vessel or water inlet to read water, HEAT, current fuel ticks and queued fuel count. Sneak-use the FIREBOX with an empty hand to extinguish the CURRENT item; its unspent burn budget is lost, but queued unburned fuel remains. If an interlock is missing, queued fuel waits without being consumed. HEAT is an abstract energy budget, NOT temperature. Queued fuel may restart automatically once the conditions are valid; extinguishing the current item is not a permanent shutdown."
     },
     {
       "type": "patchouli:text",
