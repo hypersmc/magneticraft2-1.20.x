@@ -1,16 +1,100 @@
 {
   "variants": {
-    "facing=south": {
+    "facing=south,section=0,exposed=false": {
       "model": "magneticraft2:block/boiler_flue_chimney_south"
     },
-    "facing=west": {
+    "facing=south,section=0,exposed=true": {
+      "model": "magneticraft2:block/boiler_flue_chimney_south"
+    },
+    "facing=south,section=1,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/chimney_1"
+    },
+    "facing=south,section=1,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/chimney_1_exposed"
+    },
+    "facing=south,section=2,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/chimney_2"
+    },
+    "facing=south,section=2,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/chimney_2_exposed"
+    },
+    "facing=south,section=3,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/chimney_3"
+    },
+    "facing=south,section=3,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/chimney_3"
+    },
+    "facing=west,section=0,exposed=false": {
       "model": "magneticraft2:block/boiler_flue_chimney_west"
     },
-    "facing=north": {
+    "facing=west,section=0,exposed=true": {
+      "model": "magneticraft2:block/boiler_flue_chimney_west"
+    },
+    "facing=west,section=1,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/chimney_1"
+    },
+    "facing=west,section=1,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/chimney_1_exposed"
+    },
+    "facing=west,section=2,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/chimney_2"
+    },
+    "facing=west,section=2,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/chimney_2_exposed"
+    },
+    "facing=west,section=3,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/chimney_3"
+    },
+    "facing=west,section=3,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/chimney_3"
+    },
+    "facing=north,section=0,exposed=false": {
       "model": "magneticraft2:block/boiler_flue_chimney_north"
     },
-    "facing=east": {
+    "facing=north,section=0,exposed=true": {
+      "model": "magneticraft2:block/boiler_flue_chimney_north"
+    },
+    "facing=north,section=1,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/chimney_1"
+    },
+    "facing=north,section=1,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/chimney_1_exposed"
+    },
+    "facing=north,section=2,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/chimney_2"
+    },
+    "facing=north,section=2,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/chimney_2_exposed"
+    },
+    "facing=north,section=3,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/chimney_3"
+    },
+    "facing=north,section=3,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/chimney_3"
+    },
+    "facing=east,section=0,exposed=false": {
       "model": "magneticraft2:block/boiler_flue_chimney_east"
+    },
+    "facing=east,section=0,exposed=true": {
+      "model": "magneticraft2:block/boiler_flue_chimney_east"
+    },
+    "facing=east,section=1,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/chimney_1"
+    },
+    "facing=east,section=1,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/chimney_1_exposed"
+    },
+    "facing=east,section=2,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/chimney_2"
+    },
+    "facing=east,section=2,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/chimney_2_exposed"
+    },
+    "facing=east,section=3,exposed=false": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/chimney_3"
+    },
+    "facing=east,section=3,exposed=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/chimney_3"
     }
   }
 }

@@ -1,0 +1,153 @@
+PASS: 364 final overlay files, 6 exact source transforms, 14 unchanged dependency blob guards.
+PASS: overlapping Java overlay chains verified by their exact prior Git blob hashes.
+PASS: 340 original 02-B mesh resources and 8 exposed rim variants match accepted source bytes; atlas unchanged.
+PASS: all native blockstate model references resolve in final overlay; no formation definition changes.
+D1 stage regression rerun: PASS
+PASS: 284 paid-cell routes; 38 invalid/air routes rejected
+{
+  "baseline_commit": "9463af6e271ab4846be5e4426664a867af52aaa9",
+  "all_checks_pass": true,
+  "accepted_native_meshes_byte_identical": 284,
+  "accepted_atlas_byte_identical": true,
+  "actual_java_helper_test": "PASS: 284 paid-cell routes; 38 invalid/air routes rejected",
+  "java_release_target": 17,
+  "formation_definitions_checked": 8,
+  "formation_files_changed": 0,
+  "blockstate_variants_checked": 32,
+  "native_controller_variants": 8,
+  "legacy_or_unformed_variants": 24,
+  "orientation_counts": {
+    "steel_boiler_vessel/south": {
+      "paid": 53,
+      "triangles": 3704,
+      "filler": 52,
+      "air": 7,
+      "controller": 1
+    },
+    "boiler_firebox/south": {
+      "paid": 18,
+      "triangles": 1608,
+      "filler": 17,
+      "controller": 1
+    },
+    "steel_boiler_vessel/west": {
+      "paid": 53,
+      "triangles": 3704,
+      "filler": 52,
+      "controller": 1,
+      "air": 7
+    },
+    "boiler_firebox/west": {
+      "paid": 18,
+      "triangles": 1608,
+      "filler": 17,
+      "controller": 1
+    },
+    "steel_boiler_vessel/north": {
+      "paid": 53,
+      "triangles": 3704,
+      "filler": 52,
+      "controller": 1,
+      "air": 7
+    },
+    "boiler_firebox/north": {
+      "paid": 18,
+      "triangles": 1608,
+      "filler": 17,
+      "controller": 1
+    },
+    "steel_boiler_vessel/east": {
+      "paid": 53,
+      "triangles": 3704,
+      "filler": 52,
+      "air": 7,
+      "controller": 1
+    },
+    "boiler_firebox/east": {
+      "paid": 18,
+      "triangles": 1608,
+      "filler": 17,
+      "controller": 1
+    }
+  },
+  "required_air_rejections": 28,
+  "filler_routes": 276,
+  "controller_routes": 8,
+  "triangle_count_across_exported_models": 21248,
+  "forge_compile_verified": false,
+  "minecraft_runtime_verified": false,
+  "save_compatibility_runtime_verified": false
+}
+
+D2-A stage regression rerun: PASS
+{
+  "status": "pass",
+  "forge_compilation": "unverified",
+  "minecraft_runtime": "not tested",
+  "production_shape_arithmetic": "compiled and executed using recording stand-ins, Java 17 target",
+  "scope_reverse_diff": "exact baseline equality",
+  "other_roles_unchanged": true,
+  "d1_overlapping_paths": 0,
+  "roles": {
+    "water": {
+      "boxes": 31,
+      "fractional_coordinate_count": 68,
+      "orientations_matched": 4,
+      "terminal_opening_model_pixels": 4
+    },
+    "steam": {
+      "boxes": 31,
+      "fractional_coordinate_count": 0,
+      "orientations_matched": 4,
+      "terminal_opening_model_pixels": 6
+    }
+  },
+  "native_model_hashes_verified": 8,
+  "blockstate_routes_verified": 8,
+  "total_native_triangles": 2768,
+  "legacy_shape_orientation_combinations_verified": 12,
+  "native_shape_orientation_combinations_verified": 8,
+  "d1_atlas_requirement_sha256": "ec3c37e6febf951da48ffc357f1a4908a0563a559626559f9768a04d9a3fda97"
+}
+
+D2-B stage regression rerun: PASS
+{
+  "status": "pass",
+  "native_model_hashes": 36,
+  "multipart_state_combinations": 48,
+  "active_models_per_state": 3,
+  "duplicate_exact_same_normal_triangles": 0,
+  "active_triangle_counts": [
+    308,
+    312,
+    316
+  ],
+  "total_exported_triangles": 1728,
+  "shape_state_combinations": 48,
+  "other_role_shape_combinations": 16,
+  "boxes_closed": 30,
+  "boxes_open": 30,
+  "fractional_entries_closed": 75,
+  "fractional_entries_open": 75,
+  "scope_check": "unchanged outside cache and shape lookup",
+  "java_test": "production methods compiled with --release 17 and recording stand-ins, not Forge",
+  "forge_build": "unverified",
+  "runtime": "not tested"
+}
+
+D2-C1 stage regression rerun: PASS
+PASS: 576 orientation/instrument transitions; 2322 assertions. Extracted production methods and ledger with recording stand-ins, not a Forge runtime.
+
+D2-C2 stage regression rerun: PASS
+PASS: 256 chimney transitions; 12 section/orientation event sequences.
+PASS: 576 orientation/instrument transitions; 3178 assertions. Extracted production methods and ledger with recording stand-ins, not a Forge runtime.
+PASS: 32 blockstate combinations; 3 collision/selection unions identical to D2-B cache; 20 models referenced.
+
+D3 combined harness: PASS
+PASS: 8 vessel fixtures, 16 linked firebox/stack fixtures, 8 formation preflights, 56 invalid ownership/footprint fixtures; 10608 recording assertions.
+PASS: boiler_firebox_v2.json exact paid-cell coverage for all four directions; declared collision/selection boxes: 77 79
+PASS: steel_boiler_vessel.json exact paid-cell coverage for all four directions; declared collision/selection boxes: 379 379
+PASS: packaged file hashes and exact source-transform manifest.
+
+PASS: missing prerequisite rejects preflight without writes. Full baseline checkout application not exercised.
+NOT TESTED: Forge compilation, actual Minecraft model baking, save migration, event scheduling, multiplayer or FPS/TPS.

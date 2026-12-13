@@ -1,16 +1,16 @@
 {
   "variants": {
     "facing=south": {
-      "model": "magneticraft2:block/boiler_water_inlet_south"
-    },
-    "facing=east": {
-      "model": "magneticraft2:block/boiler_water_inlet_east"
-    },
-    "facing=north": {
-      "model": "magneticraft2:block/boiler_water_inlet_north"
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/water"
     },
     "facing=west": {
-      "model": "magneticraft2:block/boiler_water_inlet_west"
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/water"
+    },
+    "facing=north": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/water"
+    },
+    "facing=east": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/water"
     }
   }
 }

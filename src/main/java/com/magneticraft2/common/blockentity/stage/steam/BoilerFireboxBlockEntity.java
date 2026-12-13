@@ -8,6 +8,7 @@ import com.magneticraft2.common.blockentity.stage.steel.SteelBoilerVesselBlockEn
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
 import com.magneticraft2.common.registry.registers.BlockRegistry;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockController;
+import com.magneticraft2.common.systems.Multiblocking.core.BoilerNativeGeometryMigration;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockRenderParts;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelHost;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelNbt;
@@ -74,6 +75,7 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
     }
 
     public boolean isFormed() { return formed; }
+    public String boilerGeometryProfile() { return profile; }
     public Direction assemblyFacing() { return facing; }
     @Nullable public BlockPos vesselPosition() { return vesselPosition; }
     @Nullable public UUID vesselIdentity() { return vesselIdentity; }
@@ -258,6 +260,11 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
         List<BlockSnapshot> snapshots = new ArrayList<>(ownCells.size());
         for (BlockPos pos : ownCells) snapshots.add(BlockSnapshot.create(server.dimension(), server, pos));
         MultiblockController candidate = new MultiblockController(structure);
+        if (!candidate.isValidStructure(server, worldPosition)
+                || !BoilerNativeGeometryMigration.validFormation(server, worldPosition, candidate.getBlockMap(),
+                        "boiler_firebox", direction, bp.getSettings().getVoxelProfile(), bp.getSettings().getRenderAirAnchors())) {
+            message(player, "resources"); return null;
+        }
         // No separate item/fluid storage modules; fuel enters the formed front.
         if (!candidate.createStructure(server, worldPosition)) {
             message(player, "materials"); return null;
@@ -299,7 +306,10 @@ public final class BoilerFireboxBlockEntity extends BaseBlockEntityMagneticraft2
     }
     @Override public void onLoad() {
         super.onLoad();
-        if (level instanceof ServerLevel server) BoilerAssemblyRecovery.wake(server);
+        if (level instanceof ServerLevel server) {
+            BoilerAssemblyRecovery.wake(server);
+            if (formed) BoilerNativeGeometryMigration.queue(server, worldPosition);
+        }
     }
 
     @Override public UUID boilerAssemblyId() { return identity; }

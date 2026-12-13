@@ -1,34 +1,62 @@
 {
   "variants": {
-    "facing=south,is_formed=true": {
+    "facing=south,is_formed=true,native_model=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/firebox/south/part_0_0_0"
+    },
+    "facing=south,is_formed=true,native_model=false": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 0
     },
-    "facing=south,is_formed=false": {
+    "facing=south,is_formed=false,native_model=true": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 0
     },
-    "facing=west,is_formed=true": {
+    "facing=south,is_formed=false,native_model=false": {
+      "model": "magneticraft2:block/boiler_firebox_front",
+      "y": 0
+    },
+    "facing=west,is_formed=true,native_model=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/firebox/west/part_0_0_0"
+    },
+    "facing=west,is_formed=true,native_model=false": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 90
     },
-    "facing=west,is_formed=false": {
+    "facing=west,is_formed=false,native_model=true": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 90
     },
-    "facing=north,is_formed=true": {
+    "facing=west,is_formed=false,native_model=false": {
+      "model": "magneticraft2:block/boiler_firebox_front",
+      "y": 90
+    },
+    "facing=north,is_formed=true,native_model=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/firebox/north/part_0_0_0"
+    },
+    "facing=north,is_formed=true,native_model=false": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 180
     },
-    "facing=north,is_formed=false": {
+    "facing=north,is_formed=false,native_model=true": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 180
     },
-    "facing=east,is_formed=true": {
+    "facing=north,is_formed=false,native_model=false": {
+      "model": "magneticraft2:block/boiler_firebox_front",
+      "y": 180
+    },
+    "facing=east,is_formed=true,native_model=true": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/firebox/east/part_0_0_0"
+    },
+    "facing=east,is_formed=true,native_model=false": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 270
     },
-    "facing=east,is_formed=false": {
+    "facing=east,is_formed=false,native_model=true": {
+      "model": "magneticraft2:block/boiler_firebox_front",
+      "y": 270
+    },
+    "facing=east,is_formed=false,native_model=false": {
       "model": "magneticraft2:block/boiler_firebox_front",
       "y": 270
     }

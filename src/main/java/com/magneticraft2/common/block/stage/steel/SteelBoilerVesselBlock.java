@@ -37,12 +37,13 @@ import org.jetbrains.annotations.Nullable;
 /** Physical vessel with manual water/fuel warm-up; no Steam or pressure generation. */
 public final class SteelBoilerVesselBlock extends BaseBlockMagneticraft2 {
     public static final BooleanProperty IS_FORMED=BooleanProperty.create("is_formed");
+    public static final BooleanProperty NATIVE_MODEL=BooleanProperty.create("native_model");
     public SteelBoilerVesselBlock(){
         super(BlockBehaviour.Properties.of().strength(5F,8F).requiresCorrectToolForDrops().noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.SOUTH).setValue(IS_FORMED,false));
+        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.SOUTH).setValue(IS_FORMED,false).setValue(NATIVE_MODEL,false));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){
-        super.createBlockStateDefinition(b);b.add(FACING,IS_FORMED);
+        super.createBlockStateDefinition(b);b.add(FACING,IS_FORMED,NATIVE_MODEL);
     }
     @Override public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx){
         return defaultBlockState().setValue(FACING,ctx.getHorizontalDirection());
@@ -50,7 +51,7 @@ public final class SteelBoilerVesselBlock extends BaseBlockMagneticraft2 {
     @Override public BlockState rotate(BlockState s,LevelAccessor level,BlockPos pos,Rotation r){
         if (level.getBlockEntity(pos) instanceof SteelBoilerVesselBlockEntity vessel
                 && vessel.boilerAssemblyTracked() && vessel.isFormed()) return s;
-        return s.setValue(FACING,r.rotate(s.getValue(FACING))).setValue(IS_FORMED,false);
+        return s.setValue(FACING,r.rotate(s.getValue(FACING))).setValue(IS_FORMED,false).setValue(NATIVE_MODEL,false);
     }
     @Override public InteractionResult use(BlockState state,Level world,BlockPos pos,
             Player player,InteractionHand hand,BlockHitResult hit){

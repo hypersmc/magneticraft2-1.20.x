@@ -1,16 +1,16 @@
 {
   "variants": {
     "facing=south": {
-      "model": "magneticraft2:block/boiler_steam_outlet_south"
-    },
-    "facing=east": {
-      "model": "magneticraft2:block/boiler_steam_outlet_east"
-    },
-    "facing=north": {
-      "model": "magneticraft2:block/boiler_steam_outlet_north"
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/south/steam"
     },
     "facing=west": {
-      "model": "magneticraft2:block/boiler_steam_outlet_west"
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/west/steam"
+    },
+    "facing=north": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/north/steam"
+    },
+    "facing=east": {
+      "model": "magneticraft2:multiblock/boiler_redesign_02b/fittings/east/steam"
     }
   }
 }

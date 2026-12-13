@@ -77,6 +77,7 @@ import com.magneticraft2.common.block.stage.steel.SteelProcessBlock;
 import com.magneticraft2.common.block.stage.steel.SteelBoilerStructuralBlock;
 import com.magneticraft2.common.block.stage.steel.SteelBoilerVesselBlock;
 import com.magneticraft2.common.block.stage.steam.BoilerServiceFittingBlock;
+import com.magneticraft2.common.block.stage.steam.BoilerChimneyBlock;
 import com.magneticraft2.common.block.stage.steam.BoilerSafetyMountBlock;
 import com.magneticraft2.common.block.stage.steam.BoilerFireboxFrontBlock;
 import com.magneticraft2.common.block.stage.steam.SteamEngineBlock;
@@ -212,7 +213,7 @@ public class BlockRegistry {
     public static final RegistryObject<BoilerSafetyMountBlock> BOILER_SAFETY_MOUNT =
             BLOCKS.register("boiler_safety_mount", BoilerSafetyMountBlock::new);
     public static final RegistryObject<BoilerServiceFittingBlock> BOILER_FLUE_CHIMNEY =
-            BLOCKS.register("boiler_flue_chimney", () -> new BoilerServiceFittingBlock(BoilerServiceFittingBlock.Role.CHIMNEY));
+            BLOCKS.register("boiler_flue_chimney", BoilerChimneyBlock::new);
     // Steam 0-A V2: real, separately paid-for furnace extension.
     public static final RegistryObject<Block> BOILER_FIREBOX_LINING =
             BLOCKS.register("boiler_firebox_lining", () -> new Block(

@@ -1,6 +1,7 @@
 package com.magneticraft2.common.systems.steam;
 
 import com.magneticraft2.common.block.stage.steam.BoilerServiceFittingBlock;
+import com.magneticraft2.common.block.stage.steam.BoilerChimneyBlock;
 import com.magneticraft2.common.block.stage.steel.SteelBoilerVesselBlock;
 import com.magneticraft2.common.blockentity.general.Multiblockfiller_tile;
 import com.magneticraft2.common.blockentity.stage.steam.BoilerFireboxBlockEntity;
@@ -106,7 +107,9 @@ public final class BoilerFireboxInstallation {
                             || !front.getBlockPos().equals(filler.getControllerPos())
                             || !front.boilerAssemblyId().equals(filler.getBoilerAssemblyIdentity())) return null;
                 } else if (!isStackSection(world.getBlockState(below), facing)) return null;
-                return block.defaultBlockState().setValue(BoilerServiceFittingBlock.FACING, facing);
+                return BoilerChimneyBlock.forSection(
+                        block.defaultBlockState().setValue(BoilerServiceFittingBlock.FACING, facing),
+                        section + 1, world.getBlockState(target.above()));
             }
             if (!isStackSection(world.getBlockState(pos), facing)) return null;
         }

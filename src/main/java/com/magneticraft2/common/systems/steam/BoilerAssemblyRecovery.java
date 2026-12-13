@@ -1,5 +1,7 @@
 package com.magneticraft2.common.systems.steam;
 
+import com.magneticraft2.common.block.stage.steam.BoilerSafetyMountBlock;
+import com.magneticraft2.common.block.stage.steam.BoilerChimneyBlock;
 import com.magneticraft2.common.block.stage.steam.BoilerServiceFittingBlock;
 import com.magneticraft2.common.blockentity.general.Multiblockfiller_tile;
 import com.magneticraft2.common.blockentity.stage.steel.SteelBoilerVesselBlockEntity;
@@ -124,11 +126,35 @@ public final class BoilerAssemblyRecovery extends SavedData {
                 trackAttachment(level, vessel, pos, state);
         }
     }
+    /**
+     * Only the safety instrument and chimney display properties are mutable
+     * within an attachment's lifetime. Keep every other property structural.
+     */
+    private static boolean sameAttachmentState(BlockState first, BlockState second) {
+        if (first.equals(second)) return true;
+        if (first.getBlock() != second.getBlock()) return false;
+        if (first.getBlock() instanceof BoilerSafetyMountBlock) {
+            return first.setValue(BoilerSafetyMountBlock.PRESSURE_STEP,
+                            second.getValue(BoilerSafetyMountBlock.PRESSURE_STEP))
+                    .setValue(BoilerSafetyMountBlock.RELIEVING,
+                            second.getValue(BoilerSafetyMountBlock.RELIEVING)).equals(second);
+        }
+        if (first.getBlock() instanceof BoilerChimneyBlock) {
+            return first.setValue(BoilerChimneyBlock.SECTION,
+                            second.getValue(BoilerChimneyBlock.SECTION))
+                    .setValue(BoilerChimneyBlock.EXPOSED,
+                            second.getValue(BoilerChimneyBlock.EXPOSED)).equals(second);
+        }
+        return false;
+    }
+
     public static void trackAttachment(ServerLevel level, BoilerAssemblyHost owner, BlockPos pos, BlockState state) {
         if (!owner.boilerAssemblyTracked() || !owner.boilerAssemblyFormed()) return;
         BoilerAssemblyRecovery data = get(level);
         Attachment old = data.attachments.get(pos.asLong());
-        if (old != null && old.owner.equals(owner.boilerAssemblyId()) && old.state.equals(state)) return;
+        if (old != null && old.owner.equals(owner.boilerAssemblyId())
+                && old.position.equals(pos) && old.ownerPosition.equals(owner.boilerAssemblyPosition())
+                && sameAttachmentState(old.state, state)) return;
         data.attachments.put(pos.asLong(), new Attachment(pos.immutable(), owner.boilerAssemblyPosition(),
                 owner.boilerAssemblyId(), UUID.randomUUID(), state));
         data.setDirty();
@@ -338,7 +364,9 @@ public final class BoilerAssemblyRecovery extends SavedData {
         if (entry.attachmentToken != null) {
             Attachment stamp = attachments.get(entry.position.asLong());
             return stamp != null && stamp.owner.equals(job.identity) && stamp.token.equals(entry.attachmentToken)
-                    && level.getBlockState(entry.position).equals(entry.original);
+                    && stamp.position.equals(entry.position) && stamp.ownerPosition.equals(job.ownerPosition)
+                    && sameAttachmentState(stamp.state, entry.original)
+                    && sameAttachmentState(level.getBlockState(entry.position), entry.original);
         }
         BlockEntity entity = level.getBlockEntity(entry.position);
         if (entry.position.equals(job.ownerPosition))

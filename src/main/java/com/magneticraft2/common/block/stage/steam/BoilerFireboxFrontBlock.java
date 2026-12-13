@@ -31,20 +31,21 @@ import org.jetbrains.annotations.Nullable;
 /** Non-ticking front/controller for the separate refractory firebox extension. */
 public final class BoilerFireboxFrontBlock extends BaseBlockMagneticraft2 {
     public static final BooleanProperty IS_FORMED = BooleanProperty.create("is_formed");
+    public static final BooleanProperty NATIVE_MODEL = BooleanProperty.create("native_model");
 
     public BoilerFireboxFrontBlock() {
         super(BlockBehaviour.Properties.of().strength(5F, 8F).sound(SoundType.METAL)
                 .requiresCorrectToolForDrops().noOcclusion().dynamicShape());
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(IS_FORMED, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(IS_FORMED, false).setValue(NATIVE_MODEL, false));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, IS_FORMED);
+        builder.add(FACING, IS_FORMED, NATIVE_MODEL);
     }
     @Override public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
     @Override public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.getValue(IS_FORMED) ? state : state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return state.getValue(IS_FORMED) ? state : state.setValue(FACING, rotation.rotate(state.getValue(FACING))).setValue(NATIVE_MODEL, false);
     }
     @Override public BlockState rotate(BlockState state, LevelAccessor level, BlockPos pos, Rotation rotation) {
         return rotate(state, rotation);

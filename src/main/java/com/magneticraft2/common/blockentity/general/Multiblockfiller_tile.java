@@ -9,6 +9,8 @@ import net.minecraft.core.Direction;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelNbt;
+import com.magneticraft2.common.systems.Multiblocking.core.BoilerNativeGeometryMigration;
+import net.minecraft.server.level.ServerLevel;
 import com.magneticraft2.common.utils.MultiBlockProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -142,6 +144,16 @@ public class Multiblockfiller_tile extends BlockEntity {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
         return getUpdateTag();
+    }
+
+    public String getV2ModelPartName() { return renderPart; }
+
+    @Override public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel server && (renderPart.startsWith("boiler_vessel/")
+                || renderPart.startsWith("boiler_firebox_") || renderPart.startsWith("boiler_redesign_02b/"))) {
+            BoilerNativeGeometryMigration.queue(server, getControllerPos());
+        }
     }
 
     public BlockPos getControllerPos() {

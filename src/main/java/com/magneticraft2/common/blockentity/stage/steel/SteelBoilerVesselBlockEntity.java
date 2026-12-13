@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockController;
+import com.magneticraft2.common.systems.Multiblocking.core.BoilerNativeGeometryMigration;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockRenderParts;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelHost;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelNbt;
@@ -62,6 +63,8 @@ public final class SteelBoilerVesselBlockEntity extends BaseBlockEntityMagneticr
         menuProvider=null;
     }
     public boolean isFormed(){return formed;}
+    public String boilerGeometryProfile(){return voxelProfileName;}
+    public Direction boilerGeometryFacing(){return matchedFacing;}
 
     @Override public UUID boilerAssemblyId() { return boilerIdentity; }
     @Override public BlockPos boilerAssemblyPosition() { return worldPosition; }
@@ -105,7 +108,10 @@ public final class SteelBoilerVesselBlockEntity extends BaseBlockEntityMagneticr
     }
     @Override public void onLoad() {
         super.onLoad();
-        if (boilerV2Tracked && level instanceof ServerLevel server) BoilerAssemblyRecovery.wake(server);
+        if (level instanceof ServerLevel server) {
+            if (boilerV2Tracked) BoilerAssemblyRecovery.wake(server);
+            if (formed) BoilerNativeGeometryMigration.queue(server, worldPosition);
+        }
     }
 
     @Override protected void interactableNoGui(BlockState state, Level world, BlockPos pos,
@@ -143,6 +149,9 @@ public final class SteelBoilerVesselBlockEntity extends BaseBlockEntityMagneticr
         if(s==null||!MultiblockVoxelProfiles.exists(voxelProfileName))return null;
         MultiblockController c=new MultiblockController(s);
         c.identifyAndAddModules(level,worldPosition,s);
+        if (!c.isValidStructure(level,worldPosition)
+                || !BoilerNativeGeometryMigration.validFormation(level, worldPosition, c.getBlockMap(),
+                        "steel_boiler_vessel", matchedFacing, voxelProfileName, renderAirAnchors)) return null;
         if(!c.createStructure(level,worldPosition))return null;
         c.setFormed(true);setMultiblockController(c);formed=true;
         BlockState state=level.getBlockState(worldPosition);
@@ -201,6 +210,7 @@ public final class SteelBoilerVesselBlockEntity extends BaseBlockEntityMagneticr
         voxelProfileName=tag.getString("BoilerVesselVoxelProfile");
         collision=MultiblockVoxelNbt.read(tag,"BoilerVesselCollision");
         selection=MultiblockVoxelNbt.read(tag,"BoilerVesselSelection");
+        if (level != null && level.isClientSide) requestModelDataUpdate();
     }
     @Override protected void saveAdditional(CompoundTag tag){
         super.saveAdditional(tag);

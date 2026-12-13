@@ -1,5 +1,7 @@
 package com.magneticraft2.common.systems.Multiblocking.core;
 
+import com.magneticraft2.common.block.stage.steel.SteelBoilerVesselBlock;
+import com.magneticraft2.common.block.stage.steam.BoilerFireboxFrontBlock;
 import com.magneticraft2.common.blockentity.general.Multiblockfiller_tile;
 import com.magneticraft2.common.registry.registers.BlockRegistry;
 import net.minecraft.core.BlockPos;
@@ -112,8 +114,8 @@ public final class MultiblockRenderParts {
             if (machineId.equals("bloomery_furnace")) {
                 modelKey = BloomeryModelParts.key(facing, dx, dy, dz,
                         originalBlocks.get(partPos).isAir());
-            } else if (machineId.equals("steel_boiler_vessel")) {
-                modelKey = SteelBoilerModelParts.key(facing, dx, dy, dz, originalBlocks.get(partPos));
+            } else if (machineId.equals("steel_boiler_vessel") || machineId.equals("boiler_firebox")) {
+                modelKey = BoilerNativeModelParts.key(machineId, facing.getName(), dx, dy, dz);
             } else if (machineId.equals("steam_engine_integrated")) {
                 modelKey = SteamEngineModelParts.integratedKey(facing, dx, dy, dz);
             } else if (machineId.equals("steam_engine")) {
@@ -148,9 +150,23 @@ public final class MultiblockRenderParts {
             VoxelShape localSelection = clip(formedSelection, offset, Shapes.block());
             filler.setV2ModelPart(master, modelKey, localCollision, localSelection);
         }
+
+        // The controller's native geometry is pre-rotated just like its fillers.
+        // Opt in only at assignment/formation, after the original block ledger
+        // has been recorded. Old saved controllers keep the default false and
+        // their legacy filler keys until the separate save migration is added.
+        if (machineId.equals("steel_boiler_vessel")) {
+            BlockState current = world.getBlockState(master);
+            if (!current.getValue(SteelBoilerVesselBlock.NATIVE_MODEL))
+                world.setBlock(master, current.setValue(SteelBoilerVesselBlock.NATIVE_MODEL, true), Block.UPDATE_CLIENTS);
+        } else if (machineId.equals("boiler_firebox")) {
+            BlockState current = world.getBlockState(master);
+            if (!current.getValue(BoilerFireboxFrontBlock.NATIVE_MODEL))
+                world.setBlock(master, current.setValue(BoilerFireboxFrontBlock.NATIVE_MODEL, true), Block.UPDATE_CLIENTS);
+        }
     }
 
-    private static VoxelShape clip(VoxelShape original, BlockPos offset,
+    static VoxelShape clip(VoxelShape original, BlockPos offset,
                                     VoxelShape localBounds) {
         return Shapes.join(original.move(-offset.getX(), -offset.getY(), -offset.getZ()),
                 localBounds, BooleanOp.AND).optimize();
