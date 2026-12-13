@@ -68,10 +68,10 @@ public class MultiblockItemPortBlockEntity
     @Nullable private VoxelShape cokeCollision, cokeSelection;
 
     private static boolean validCokePart(String key) {
-        return key.matches("steel_coke_oven_r05/(south|west|north|east)/port_(input|output)");
+        return key.matches("steel_coke_oven_r0[56]/(south|west|north|east)/port_(input|output)");
     }
 
-    /** R05 only: the real port owns its structural overlay and local voxel snapshots. */
+    /** Versioned Coke Oven: the real port owns its structural overlay and local voxel snapshots. */
     public void setCokeOvenPart(String key, VoxelShape collision, VoxelShape selection) {
         if (level == null || level.isClientSide || !formedModule) return;
         if (!validCokePart(key)) throw new IllegalArgumentException("Invalid Coke Oven port part " + key);

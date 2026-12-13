@@ -13,7 +13,19 @@ public final class SteelProcessModelParts {
     // Versioned so already-formed ovens retain their original baked parts and voxels.
     public static final String COKE_R05_PROFILE = "magneticraft2:steel_coke_oven_r05";
 
+    public static final String COKE_R06_PROFILE = "magneticraft2:steel_coke_oven_r06";
+
+    public static boolean isIntegratedCokeProfile(String profile) {
+        return COKE_R05_PROFILE.equals(profile) || COKE_R06_PROFILE.equals(profile);
+    }
+
     public static String cokeIntegratedKey(Direction facing, int dx, int dy, int dz) {
+        return cokeIntegratedKey(COKE_R05_PROFILE, facing, dx, dy, dz);
+    }
+
+    public static String cokeIntegratedKey(String profile, Direction facing, int dx, int dy, int dz) {
+        if (!isIntegratedCokeProfile(profile))
+            throw new IllegalArgumentException("Unknown integrated Coke Oven profile: " + profile);
         if (!facing.getAxis().isHorizontal())
             throw new IllegalArgumentException("Coke Oven facing must be horizontal");
         int cx = switch (facing) {
@@ -30,7 +42,7 @@ public final class SteelProcessModelParts {
         };
         if (cx < -1 || cx > 1 || dy < 0 || dy > 3 || cz < -2 || cz > 0)
             throw new IllegalArgumentException("Coke Oven cell outside blueprint: " + dx + "," + dy + "," + dz);
-        String prefix = "steel_coke_oven_r05/" + facing.getName() + "/";
+        String prefix = (COKE_R06_PROFILE.equals(profile) ? "steel_coke_oven_r06/" : "steel_coke_oven_r05/") + facing.getName() + "/";
         if (dy == 1 && cz == 0) {
             if (cx == -1) return prefix + "port_input";
             if (cx == 1) return prefix + "port_output";

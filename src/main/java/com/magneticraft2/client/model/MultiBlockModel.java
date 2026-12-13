@@ -49,9 +49,10 @@ public class MultiBlockModel extends BakedModelWrapper<BakedModel> {
 
         var manager = Minecraft.getInstance().getModelManager();
         BakedModel part = manager.getModel(location);
-        // Only R05 real item ports compose their original vanilla-textured base
+        // Only integrated Coke Oven real item ports compose their original vanilla-textured base
         // with an oven-owned overlay. No replacement port or duplicate model.
-        boolean cokePort = path.startsWith("multiblock/steel_coke_oven_r05/")
+        boolean cokePort = (path.startsWith("multiblock/steel_coke_oven_r05/")
+                || path.startsWith("multiblock/steel_coke_oven_r06/"))
                 && (path.endsWith("/port_input") || path.endsWith("/port_output"));
         if (part == null || part == manager.getMissingModel() || part == this) {
             return cokePort ? super.getQuads(state, side, random, extraData, renderType) : List.of();

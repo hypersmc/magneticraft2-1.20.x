@@ -36,7 +36,7 @@ for(const [id,info] of Object.entries(machines)){
   assert.equal(bp.name,id+"_"+dir);
   assert.deepEqual(bp.structure.dimensions,info.dims);
   assert.equal(bp.settings.voxel_profile,"magneticraft2:"+
-    (id==="steel_coke_oven"?id+"_r05":id));
+    (id==="steel_coke_oven"?id+"_r06":id));
   if(id==="steel_coke_oven"){
    const [x,z]={south:[0,-1],west:[1,0],north:[0,1],east:[-1,0]}[dir];
    assert.deepEqual(bp.settings.render_air_anchors,[1,2,3].map(y=>[x,y,z]));
@@ -54,13 +54,17 @@ for(const [id,info] of Object.entries(machines)){
  assert(page);
  assert.deepEqual(page.multiblock.pattern,toBook(south,info.dims));
  const profile=json(data+"multiblock_voxels/"+
-   (id==="steel_coke_oven"?id+"_r05":id)+".json");
+   (id==="steel_coke_oven"?id+"_r06":id)+".json");
  assert.equal(profile.unit,"model_pixels");
- assert.deepEqual(profile.collision,profile.selection);
+ if(id!=="steel_coke_oven") assert.deepEqual(profile.collision,profile.selection);
  const occupied=Object.values(south.structure.layout).flat(2).filter(x=>x!=="A").length;
  if(id==="steel_coke_oven"){
   assert.equal(occupied,33);
-  assert(profile.collision.length>0&&profile.collision.length<=512);
+  assert.equal(profile.collision.length,413);
+  assert.equal(profile.selection.length,474);
+  const r05=json(data+"multiblock_voxels/"+id+"_r05.json");
+  assert.equal(r05.collision.length,438);
+  assert.deepEqual(r05.collision,r05.selection);
   assert.deepEqual(south.settings.render_air_anchors,[[0,1,-1],[0,2,-1],[0,3,-1]]);
   const legacy=json(data+"multiblock_voxels/"+id+".json");
   assert.equal(legacy.collision.length,occupied,"Legacy formed oven profile must remain available");

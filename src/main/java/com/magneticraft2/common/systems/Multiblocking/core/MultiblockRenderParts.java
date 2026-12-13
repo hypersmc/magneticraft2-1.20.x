@@ -45,8 +45,8 @@ public final class MultiblockRenderParts {
         if (world.isClientSide || controller == null || !facing.getAxis().isHorizontal()) return;
 
         Map<BlockPos, BlockState> originalBlocks = controller.getBlockMap();
-        boolean cokeR05 = machineId.equals("steel_coke_oven")
-                && SteelProcessModelParts.COKE_R05_PROFILE.equals(voxelProfileId);
+        boolean cokeIntegrated = machineId.equals("steel_coke_oven")
+                && SteelProcessModelParts.isIntegratedCokeProfile(voxelProfileId);
         // Required-air anchors must belong to the original JSON blueprint.
         // Check all of them BEFORE replacing any block.
         Set<BlockPos> newAnchors = new HashSet<>();
@@ -101,11 +101,11 @@ public final class MultiblockRenderParts {
         for (BlockPos partPos : originalBlocks.keySet()) {
             if (partPos.equals(master)) continue;
             if (!(world.getBlockEntity(partPos) instanceof Multiblockfiller_tile filler)) {
-                // R05 port cells own the original port plus only the local structural skin.
+                // Versioned Coke Oven port cells own the original port plus only the local structural skin.
                 // Persist their clipped shapes/part IDs independently of controller chunk loading.
-                if (cokeR05 && world.getBlockEntity(partPos) instanceof MultiblockItemPortBlockEntity port) {
+                if (cokeIntegrated && world.getBlockEntity(partPos) instanceof MultiblockItemPortBlockEntity port) {
                     BlockPos offset = partPos.subtract(master);
-                    port.setCokeOvenPart(SteelProcessModelParts.cokeIntegratedKey(facing,
+                    port.setCokeOvenPart(SteelProcessModelParts.cokeIntegratedKey(voxelProfileId, facing,
                                     offset.getX(), offset.getY(), offset.getZ()),
                             clip(formedCollision, offset, Shapes.block()),
                             clip(formedSelection, offset, Shapes.block()));
@@ -120,8 +120,8 @@ public final class MultiblockRenderParts {
             // foundation, tiered shaft, side tuyere and open hearth do not
             // require one JSON/model allocation for each occupied cell.
             String modelKey;
-            if (cokeR05) {
-                modelKey = SteelProcessModelParts.cokeIntegratedKey(facing, dx, dy, dz);
+            if (cokeIntegrated) {
+                modelKey = SteelProcessModelParts.cokeIntegratedKey(voxelProfileId, facing, dx, dy, dz);
             } else if (machineId.equals("bloomery_furnace")) {
                 modelKey = BloomeryModelParts.key(facing, dx, dy, dz,
                         originalBlocks.get(partPos).isAir());
@@ -153,7 +153,7 @@ public final class MultiblockRenderParts {
             // Preserve at most half a block of actual physical protrusion from
             // explicitly specified AIR anchors. Ordinary filler collision and
             // ALL targeting/selection remains contained within each local cell.
-            VoxelShape collisionClip = newAnchors.contains(partPos) && !cokeR05
+            VoxelShape collisionClip = newAnchors.contains(partPos) && !cokeIntegrated
                     ? Shapes.box(-0.5D, 0D, -0.5D, 1.5D, 1D, 1.5D)
                     : Shapes.block();
             BlockPos offset = new BlockPos(dx,dy,dz);

@@ -143,9 +143,18 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
                 && machineName().equals("steel_coke_oven");
     }
 
+    public boolean usesCokeOvenR06() {
+        return formed && SteelProcessModelParts.COKE_R06_PROFILE.equals(voxelProfileName)
+                && machineName().equals("steel_coke_oven");
+    }
+
+    private boolean usesIntegratedCokeOven() {
+        return usesCokeOvenR05() || usesCokeOvenR06();
+    }
+
     /** Client appearance only. Burning fuel is not the same as processing an input. */
     public boolean isCokeOvenHeatingVisual() {
-        return usesCokeOvenR05() && burnRemaining > 0;
+        return usesIntegratedCokeOven() && burnRemaining > 0;
     }
 
     public Direction cokeOvenVisualFacing() { return matchedFacing; }
@@ -283,7 +292,7 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
         int heat=Math.max(0,Math.min(HEAT_CAPACITY,heatHandler.getHeatStored()));
         if(burnRemaining>0){
             burnRemaining--;
-            if (burnRemaining == 0 && usesCokeOvenR05()) notify = true;
+            if (burnRemaining == 0 && usesIntegratedCokeOven()) notify = true;
             if (burnRemaining % 20 == 0) {
                 int emissions = switch (machineName()) {
                     case "steel_coke_oven" -> 3;
@@ -443,10 +452,12 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     @Override public void onDataPacket(Connection c,ClientboundBlockEntityDataPacket p){
         if(p.getTag()!=null) {
             boolean previousR05 = usesCokeOvenR05();
+            boolean previousR06 = usesCokeOvenR06();
             Direction previousFacing = matchedFacing;
             load(p.getTag());
             if (previousR05 != usesCokeOvenR05()
-                    || (usesCokeOvenR05() && previousFacing != matchedFacing))
+                    || previousR06 != usesCokeOvenR06()
+                    || (usesIntegratedCokeOven() && previousFacing != matchedFacing))
                 requestModelDataUpdate();
         }
     }
@@ -497,9 +508,9 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     @Override public AABB getRenderBoundingBox(){return new AABB(worldPosition).inflate(6.0D);}
     @Override public @NotNull ModelData getModelData(){
         if (machineName().equals("steel_coke_oven")) {
-            if (!usesCokeOvenR05()) return ModelData.EMPTY;
+            if (!usesIntegratedCokeOven()) return ModelData.EMPTY;
             return ModelData.builder().with(MultiBlockProperties.MODEL_NAME,
-                    SteelProcessModelParts.cokeIntegratedKey(matchedFacing, 0, 0, 0)).build();
+                    SteelProcessModelParts.cokeIntegratedKey(voxelProfileName, matchedFacing, 0, 0, 0)).build();
         }
         return super.getModelData().derive()
                 .with(MultiBlockProperties.MODEL_NAME,replacementModel).build();
