@@ -276,3 +276,11 @@ tasks.withType(JavaExec).configureEach {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
+
+// Standalone V3 region contract fixture; no Minecraft world or game server required.
+tasks.register('interactionV3ContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.magneticraft2.common.systems.Multiblocking.json.MultiblockInteractionContractTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
