@@ -3,6 +3,8 @@ package com.magneticraft2.common.block.general;
 import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2;
 import com.magneticraft2.common.blockentity.general.Multiblockfiller_tile;
 import com.magneticraft2.common.systems.steam.BoilerAssemblyRecovery;
+import com.magneticraft2.common.systems.Multiblocking.core.MultiblockInteractionProbe;
+import net.minecraft.network.chat.Component;
 import com.magneticraft2.common.item.stage.steam.BoilerServiceFittingItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,6 +73,11 @@ public class Multiblockfiller extends BaseEntityBlock {
                     instanceof Multiblockfiller_tile filler) {
                 BlockPos controllerPos =
                         filler.getControllerPos();
+                if (MultiblockInteractionProbe.requested(pPlayer,pHand)
+                        && !pLevel.hasChunkAt(controllerPos)) {
+                    pPlayer.displayClientMessage(Component.literal("V3 probe: controller chunk unloaded"),true);
+                    return InteractionResult.CONSUME;
+                }
                 BlockEntity controllerEntity =
                         pLevel.getBlockEntity(
                                 controllerPos
