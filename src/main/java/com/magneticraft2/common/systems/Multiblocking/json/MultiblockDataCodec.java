@@ -1,6 +1,7 @@
 package com.magneticraft2.common.systems.Multiblocking.json;
 
 import com.google.gson.*;
+import com.magneticraft2.common.systems.Multiblocking.core.MultiblockInteractions;
 import com.magneticraft2.common.utils.Magneticraft2ConfigCommon;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
@@ -196,6 +197,9 @@ public class MultiblockDataCodec implements JsonSerializer<MultiblockData>, Json
             jsonObject.addProperty("fluid", multiblockSettings.hasFluid());
             jsonObject.add("inputs", context.serialize(multiblockSettings.getInputs()));
             jsonObject.add("outputs", context.serialize(multiblockSettings.getOutputs()));
+            if (!multiblockSettings.getInteractions().definitions().isEmpty()) {
+                jsonObject.add("interactions", MultiblockInteractionCodec.write(multiblockSettings.getInteractions()));
+            }
             if (!multiblockSettings.getVoxelProfile().isBlank()) {
                 jsonObject.addProperty("voxel_profile", multiblockSettings.getVoxelProfile());
             }
@@ -244,8 +248,10 @@ public class MultiblockDataCodec implements JsonSerializer<MultiblockData>, Json
                 if (!voxelProfile.isEmpty() && ResourceLocation.tryParse(voxelProfile) == null) {
                     throw new JsonParseException("Invalid voxel_profile resource location: " + voxelProfile);
                 }
+                MultiblockInteractions interactions = jsonObject.has("interactions")
+                        ? MultiblockInteractionCodec.read(jsonObject.get("interactions")) : MultiblockInteractions.EMPTY;
                 return new MultiblockSettings(replaceWhenFormed, hasInventory, hasPower, hasFuel, hasFluid,
-                        inputs, outputs, renderAirAnchors, voxelProfile);
+                        inputs, outputs, renderAirAnchors, voxelProfile, interactions);
             }catch (JsonParseException e) {
                 if (Magneticraft2ConfigCommon.GENERAL.DevMode.get()) {
                     LOGGER.info("Error during MultiblockSettings deserialize: " + e.getMessage());
