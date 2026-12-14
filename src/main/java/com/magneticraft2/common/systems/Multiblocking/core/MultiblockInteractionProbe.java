@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
-/** Read-only, opt-in developer probe. Never dispatches a gameplay action. */
+/** Opt-in developer probe. Only the isolated fixture component can be toggled. */
 public final class MultiblockInteractionProbe {
     private MultiblockInteractionProbe() {}
     private static final MultiblockInteractions FIXTURE = new MultiblockInteractions(List.of(
@@ -38,7 +38,7 @@ public final class MultiblockInteractionProbe {
     public static boolean inspect(BaseBlockEntityMagneticraft2 owner, Level level,
                                   net.minecraft.world.entity.player.Player player, InteractionHand hand,
                                   BlockHitResult hit, Direction facing, MultiblockInteractions configured,
-                                  boolean useFixture) {
+                                  boolean useFixture, MultiblockComponentState fixtureState, Runnable sync) {
         if (!requested(player,hand) || !(level instanceof ServerLevel server)
                 || !(player instanceof ServerPlayer viewer)) return false;
         MultiblockInteractions regions = configured.definitions().isEmpty() && useFixture ? FIXTURE : configured;
@@ -55,11 +55,11 @@ public final class MultiblockInteractionProbe {
             viewer.displayClientMessage(Component.literal("V3 probe: invalid cell ownership"),true);
             return true;
         }
-        // Fixture uses two read-only simulated states; configured regions have no
-        // authoritative component state yet and therefore fail closed.
+        // Only the explicit fixture owns a state in this milestone.
         boolean fixture = regions == FIXTURE;
+        long tick = level.getGameTime();
         Function<String,String> states = key -> fixture && key.equals("test_door")
-                ? (player.getOffhandItem().is(Items.REDSTONE) ? "open" : "closed") : null;
+                ? fixtureState.accessState(tick) : null;
         var match = regions.resolve(master,facing,hit,states);
         BlockPos cell = MultiblockInteractions.canonicalCell(target.subtract(master),facing);
         String id = match.definition()==null ? "-" : match.definition().id();
@@ -70,9 +70,14 @@ public final class MultiblockInteractionProbe {
             BlockPos world=BlockPos.containing(center.add(master.getX(),master.getY(),master.getZ()));
             if (!owned(level,master,world,ledger)) invalid++;
         }
+        if (fixture && invalid == 0 && match.outcome() == MultiblockInteractions.Outcome.MATCHED
+                && match.definition().action() == MultiblockInteractions.Action.TOGGLE_COMPONENT
+                && match.definition().target().equals("test_door")) {
+            if (fixtureState.toggle(tick, 10)) sync.run();
+        }
         viewer.displayClientMessage(Component.literal("V3 "+match.outcome()+" | "+id+" | "+facing
                 +" | cell "+cell.toShortString()+" | invalid cells "+invalid
-                +(fixture?" | simulated door "+states.apply("test_door"):" | component state unavailable")),true);
+                +(fixture?" | test door "+states.apply("test_door")+" | progress "+Math.round(fixtureState.fraction(tick,0)*100)+"%":" | component state unavailable")),true);
         for (var definition : regions.definitions()) {
             for (var region : definition.manual()) {
                 if (!region.cell().equals(cell)) continue;
