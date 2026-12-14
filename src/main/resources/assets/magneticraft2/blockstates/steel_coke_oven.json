@@ -1,13 +1,13 @@
 {
   "variants": {
     "facing=south,is_formed=true": {
-      "model": "magneticraft2:block/steel_coke_oven_controller"
+      "model": "magneticraft2:block/steel_coke_oven_r05_selector"
     },
     "facing=south,is_formed=false": {
       "model": "magneticraft2:block/steel_coke_oven_controller"
     },
     "facing=west,is_formed=true": {
-      "model": "magneticraft2:block/steel_coke_oven_controller",
+      "model": "magneticraft2:block/steel_coke_oven_r05_selector",
       "y": 90
     },
     "facing=west,is_formed=false": {
@@ -15,7 +15,7 @@
       "y": 90
     },
     "facing=north,is_formed=true": {
-      "model": "magneticraft2:block/steel_coke_oven_controller",
+      "model": "magneticraft2:block/steel_coke_oven_r05_selector",
       "y": 180
     },
     "facing=north,is_formed=false": {
@@ -23,7 +23,7 @@
       "y": 180
     },
     "facing=east,is_formed=true": {
-      "model": "magneticraft2:block/steel_coke_oven_controller",
+      "model": "magneticraft2:block/steel_coke_oven_r05_selector",
       "y": 270
     },
     "facing=east,is_formed=false": {

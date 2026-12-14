@@ -94,7 +94,11 @@
     "fluid": false,
     "inputs": [],
     "outputs": [],
-    "render_air_anchors": [],
-    "voxel_profile": "magneticraft2:steel_coke_oven"
+    "render_air_anchors": [
+      [-1, 1, 0],
+      [-1, 2, 0],
+      [-1, 3, 0]
+    ],
+    "voxel_profile": "magneticraft2:steel_coke_oven_r06"
   }
 }

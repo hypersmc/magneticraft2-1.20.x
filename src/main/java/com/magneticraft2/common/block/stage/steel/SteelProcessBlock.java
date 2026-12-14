@@ -35,11 +35,15 @@ public final class SteelProcessBlock extends BaseBlockMagneticraft2 {
     private final ResourceLocation machine;
 
     public SteelProcessBlock(String id) {
-        super(BlockBehaviour.Properties.of().strength(5F, 6F)
-                .requiresCorrectToolForDrops().noOcclusion());
+        super(properties(id));
         machine = new ResourceLocation("magneticraft2", id);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH)
                 .setValue(IS_FORMED, false));
+    }
+    private static BlockBehaviour.Properties properties(String id) {
+        BlockBehaviour.Properties props = BlockBehaviour.Properties.of().strength(5F, 6F)
+                .requiresCorrectToolForDrops().noOcclusion();
+        return id.equals("steel_coke_oven") ? props.dynamicShape() : props;
     }
     public ResourceLocation machine() { return machine; }
 
