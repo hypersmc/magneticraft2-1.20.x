@@ -59,7 +59,7 @@ public final class MultiblockInteractionProbe {
         // authoritative component state yet and therefore fail closed.
         boolean fixture = regions == FIXTURE;
         Function<String,String> states = key -> fixture && key.equals("test_door")
-                ? (player.isShiftKeyDown() ? "open" : "closed") : null;
+                ? (player.getOffhandItem().is(Items.REDSTONE) ? "open" : "closed") : null;
         var match = regions.resolve(master,facing,hit,states);
         BlockPos cell = MultiblockInteractions.canonicalCell(target.subtract(master),facing);
         String id = match.definition()==null ? "-" : match.definition().id();
