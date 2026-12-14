@@ -17,6 +17,7 @@ import com.magneticraft2.common.systems.Multiblocking.core.MultiblockRenderParts
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelHost;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelNbt;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelProfiles;
+import com.magneticraft2.common.systems.Multiblocking.core.SteelProcessModelParts;
 import com.magneticraft2.common.systems.Multiblocking.json.Multiblock;
 import com.magneticraft2.common.systems.Multiblocking.json.MultiblockRegistry;
 import com.magneticraft2.common.systems.Multiblocking.json.MultiblockStructure;
@@ -135,6 +136,28 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
         return localVoxelSelection == null ? localVoxelCollision : localVoxelSelection;
     }
     public boolean isFormed() { return formed; }
+
+    /** Saved legacy ovens keep their old local part IDs and original voxel snapshots. */
+    public boolean usesCokeOvenR05() {
+        return formed && SteelProcessModelParts.COKE_R05_PROFILE.equals(voxelProfileName)
+                && machineName().equals("steel_coke_oven");
+    }
+
+    public boolean usesCokeOvenR06() {
+        return formed && SteelProcessModelParts.COKE_R06_PROFILE.equals(voxelProfileName)
+                && machineName().equals("steel_coke_oven");
+    }
+
+    private boolean usesIntegratedCokeOven() {
+        return usesCokeOvenR05() || usesCokeOvenR06();
+    }
+
+    /** Client appearance only. Burning fuel is not the same as processing an input. */
+    public boolean isCokeOvenHeatingVisual() {
+        return usesIntegratedCokeOven() && burnRemaining > 0;
+    }
+
+    public Direction cokeOvenVisualFacing() { return matchedFacing; }
 
     /**
      * Only one physical formed side-wall tuyere may receive AIR. This
@@ -269,6 +292,7 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
         int heat=Math.max(0,Math.min(HEAT_CAPACITY,heatHandler.getHeatStored()));
         if(burnRemaining>0){
             burnRemaining--;
+            if (burnRemaining == 0 && usesIntegratedCokeOven()) notify = true;
             if (burnRemaining % 20 == 0) {
                 int emissions = switch (machineName()) {
                     case "steel_coke_oven" -> 3;
@@ -426,7 +450,16 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     }
     @Override public CompoundTag getUpdateTag(){CompoundTag t=new CompoundTag();saveAdditional(t);return t;}
     @Override public void onDataPacket(Connection c,ClientboundBlockEntityDataPacket p){
-        if(p.getTag()!=null)load(p.getTag());
+        if(p.getTag()!=null) {
+            boolean previousR05 = usesCokeOvenR05();
+            boolean previousR06 = usesCokeOvenR06();
+            Direction previousFacing = matchedFacing;
+            load(p.getTag());
+            if (previousR05 != usesCokeOvenR05()
+                    || previousR06 != usesCokeOvenR06()
+                    || (usesIntegratedCokeOven() && previousFacing != matchedFacing))
+                requestModelDataUpdate();
+        }
     }
     @Override public CompoundTag sync(){
         setChanged();
@@ -474,6 +507,11 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     @Override public BlockPos getThisPosition(){return worldPosition;}
     @Override public AABB getRenderBoundingBox(){return new AABB(worldPosition).inflate(6.0D);}
     @Override public @NotNull ModelData getModelData(){
+        if (machineName().equals("steel_coke_oven")) {
+            if (!usesIntegratedCokeOven()) return ModelData.EMPTY;
+            return ModelData.builder().with(MultiBlockProperties.MODEL_NAME,
+                    SteelProcessModelParts.cokeIntegratedKey(voxelProfileName, matchedFacing, 0, 0, 0)).build();
+        }
         return super.getModelData().derive()
                 .with(MultiBlockProperties.MODEL_NAME,replacementModel).build();
     }

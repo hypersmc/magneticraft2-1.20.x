@@ -5,6 +5,7 @@ import com.magneticraft2.common.blockentity.general.BaseBlockEntityMagneticraft2
 import com.magneticraft2.common.registry.registers.BlockEntityRegistry;
 import com.magneticraft2.common.registry.registers.BlockRegistry;
 import com.magneticraft2.common.systems.Multiblocking.core.IMultiblockModule;
+import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelNbt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraftforge.client.model.data.ModelData;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -62,6 +64,37 @@ public class MultiblockItemPortBlockEntity
     private int controllerY;
     private int controllerZ;
     private boolean formedModule;
+    private String cokeOvenPart = "";
+    @Nullable private VoxelShape cokeCollision, cokeSelection;
+
+    private static boolean validCokePart(String key) {
+        return key.matches("steel_coke_oven_r0[56]/(south|west|north|east)/port_(input|output)");
+    }
+
+    /** Versioned Coke Oven: the real port owns its structural overlay and local voxel snapshots. */
+    public void setCokeOvenPart(String key, VoxelShape collision, VoxelShape selection) {
+        if (level == null || level.isClientSide || !formedModule) return;
+        if (!validCokePart(key)) throw new IllegalArgumentException("Invalid Coke Oven port part " + key);
+        cokeOvenPart = key;
+        cokeCollision = collision;
+        cokeSelection = selection;
+        setChanged();
+        sync();
+    }
+
+    @Nullable public VoxelShape getCokeCollision() {
+        return formedModule && !cokeOvenPart.isEmpty() ? cokeCollision : null;
+    }
+
+    @Nullable public VoxelShape getCokeSelection() {
+        return formedModule && !cokeOvenPart.isEmpty() ? cokeSelection : null;
+    }
+
+    private void clearCokePart() {
+        cokeOvenPart = "";
+        cokeCollision = null;
+        cokeSelection = null;
+    }
 
     private LazyOptional<IItemHandler> itemCapability =
             LazyOptional.of(
@@ -97,6 +130,9 @@ public class MultiblockItemPortBlockEntity
      */
     @Override
     public @NotNull ModelData getModelData() {
+        if (formedModule && !cokeOvenPart.isEmpty()) {
+            return ModelData.builder().with(MultiBlockProperties.MODEL_NAME, cokeOvenPart).build();
+        }
         if (formedModule && level != null
                 && getController() instanceof CharcoalRetortBlockEntity retort) {
             BlockState controllerState = retort.getBlockState();
@@ -445,6 +481,7 @@ public class MultiblockItemPortBlockEntity
         controllerX = controller.getX();
         controllerY = controller.getY();
         controllerZ = controller.getZ();
+        clearCokePart();
         formedModule = true;
         setChanged();
         sync();
@@ -468,6 +505,7 @@ public class MultiblockItemPortBlockEntity
         }
 
         formedModule = false;
+        clearCokePart();
         setChanged();
         sync();
     }
@@ -543,6 +581,13 @@ public class MultiblockItemPortBlockEntity
                 tag.getInt("controller_z");
         formedModule =
                 tag.getBoolean("isformed");
+        clearCokePart();
+        String savedCokePart = tag.getString("CokeOvenR05Part");
+        if (formedModule && validCokePart(savedCokePart)) {
+            cokeOvenPart = savedCokePart;
+            cokeCollision = MultiblockVoxelNbt.read(tag, "CokeOvenR05Collision");
+            cokeSelection = MultiblockVoxelNbt.read(tag, "CokeOvenR05Selection");
+        }
     }
 
     @Override
@@ -564,6 +609,11 @@ public class MultiblockItemPortBlockEntity
                 "isformed",
                 formedModule
         );
+        if (formedModule && !cokeOvenPart.isEmpty()) {
+            tag.putString("CokeOvenR05Part", cokeOvenPart);
+            MultiblockVoxelNbt.write(tag, "CokeOvenR05Collision", cokeCollision);
+            MultiblockVoxelNbt.write(tag, "CokeOvenR05Selection", cokeSelection);
+        }
     }
 
     @Override

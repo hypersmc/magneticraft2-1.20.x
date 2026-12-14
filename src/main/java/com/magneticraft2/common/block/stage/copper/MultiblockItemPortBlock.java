@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -48,7 +51,8 @@ public class MultiblockItemPortBlock extends BaseEntityBlock {
     public MultiblockItemPortBlock(PortMode mode) {
         super(BlockBehaviour.Properties.of()
                 .strength(3.5F)
-                .noOcclusion());
+                .noOcclusion()
+                .dynamicShape()); // R05 formed ports have BE-owned local shapes.
         this.mode = mode;
     }
 
@@ -58,6 +62,24 @@ public class MultiblockItemPortBlock extends BaseEntityBlock {
 
     public boolean isOutput() {
         return mode != PortMode.INPUT;
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (level.getBlockEntity(pos) instanceof MultiblockItemPortBlockEntity port) {
+            VoxelShape shape = port.getCokeSelection();
+            if (shape != null) return shape;
+        }
+        return super.getShape(state, level, pos, context);
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (level.getBlockEntity(pos) instanceof MultiblockItemPortBlockEntity port) {
+            VoxelShape shape = port.getCokeCollision();
+            if (shape != null) return shape;
+        }
+        return super.getCollisionShape(state, level, pos, context);
     }
 
     @Override

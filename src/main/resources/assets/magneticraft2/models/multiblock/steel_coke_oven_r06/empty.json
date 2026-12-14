@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "magneticraft2:block/steel_coke_oven_r06/atlas_0"
+  },
+  "elements": []
+}

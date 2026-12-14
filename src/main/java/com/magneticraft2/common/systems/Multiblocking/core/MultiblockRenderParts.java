@@ -3,6 +3,7 @@ package com.magneticraft2.common.systems.Multiblocking.core;
 import com.magneticraft2.common.block.stage.steel.SteelBoilerVesselBlock;
 import com.magneticraft2.common.block.stage.steam.BoilerFireboxFrontBlock;
 import com.magneticraft2.common.blockentity.general.Multiblockfiller_tile;
+import com.magneticraft2.common.blockentity.stage.copper.MultiblockItemPortBlockEntity;
 import com.magneticraft2.common.registry.registers.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,6 +47,8 @@ public final class MultiblockRenderParts {
         if (world.isClientSide || controller == null || !facing.getAxis().isHorizontal()) return;
 
         Map<BlockPos, BlockState> originalBlocks = controller.getBlockMap();
+        boolean cokeIntegrated = machineId.equals("steel_coke_oven")
+                && SteelProcessModelParts.isIntegratedCokeProfile(voxelProfileId);
         // Required-air anchors must belong to the original JSON blueprint.
         // Check all of them BEFORE replacing any block.
         Set<BlockPos> newAnchors = new HashSet<>();
@@ -100,7 +103,15 @@ public final class MultiblockRenderParts {
         for (BlockPos partPos : originalBlocks.keySet()) {
             if (partPos.equals(master)) continue;
             if (!(world.getBlockEntity(partPos) instanceof Multiblockfiller_tile filler)) {
-                // Some legacy structure cells can be genuine modules, not fillers.
+                // Versioned Coke Oven port cells own the original port plus only the local structural skin.
+                // Persist their clipped shapes/part IDs independently of controller chunk loading.
+                if (cokeIntegrated && world.getBlockEntity(partPos) instanceof MultiblockItemPortBlockEntity port) {
+                    BlockPos offset = partPos.subtract(master);
+                    port.setCokeOvenPart(SteelProcessModelParts.cokeIntegratedKey(voxelProfileId, facing,
+                                    offset.getX(), offset.getY(), offset.getZ()),
+                            clip(formedCollision, offset, Shapes.block()),
+                            clip(formedSelection, offset, Shapes.block()));
+                }
                 continue;
             }
 
@@ -111,7 +122,9 @@ public final class MultiblockRenderParts {
             // foundation, tiered shaft, side tuyere and open hearth do not
             // require one JSON/model allocation for each occupied cell.
             String modelKey;
-            if (machineId.equals("bloomery_furnace")) {
+            if (cokeIntegrated) {
+                modelKey = SteelProcessModelParts.cokeIntegratedKey(voxelProfileId, facing, dx, dy, dz);
+            } else if (machineId.equals("bloomery_furnace")) {
                 modelKey = BloomeryModelParts.key(facing, dx, dy, dz,
                         originalBlocks.get(partPos).isAir());
             } else if (machineId.equals("steel_boiler_vessel") || machineId.equals("boiler_firebox")) {
@@ -142,7 +155,7 @@ public final class MultiblockRenderParts {
             // Preserve at most half a block of actual physical protrusion from
             // explicitly specified AIR anchors. Ordinary filler collision and
             // ALL targeting/selection remains contained within each local cell.
-            VoxelShape collisionClip = newAnchors.contains(partPos)
+            VoxelShape collisionClip = newAnchors.contains(partPos) && !cokeIntegrated
                     ? Shapes.box(-0.5D, 0D, -0.5D, 1.5D, 1D, 1.5D)
                     : Shapes.block();
             BlockPos offset = new BlockPos(dx,dy,dz);
