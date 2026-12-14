@@ -14,6 +14,7 @@ import com.magneticraft2.common.systems.PRESSURE.LegacyAirPort;
 import com.magneticraft2.common.systems.PRESSURE.IPressureStorage;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockController;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockInteractionProbe;
+import com.magneticraft2.common.systems.Multiblocking.core.MultiblockComponentState;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockInteractions;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockRenderParts;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelHost;
@@ -78,6 +79,7 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     private boolean formed;
     private String blueprintName = "", replacementModel = "", voxelProfileName = "";
     private Direction matchedFacing = Direction.SOUTH;
+    private final MultiblockComponentState interactionTestDoor = new MultiblockComponentState();
     private List<BlockPos> renderAirAnchors = List.of();
     @Nullable private VoxelShape localVoxelCollision, localVoxelSelection;
     // Expose only a receive-only view on the physical side tuyere. The
@@ -160,6 +162,10 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     }
 
     public Direction cokeOvenVisualFacing() { return matchedFacing; }
+    /** Read-only presentation channel; not an inventory permission. */
+    public float interactionTestDoorProgress(float partialTick) {
+        return level == null || !formed ? 0F : interactionTestDoor.fraction(level.getGameTime(),partialTick);
+    }
 
     /**
      * Only one physical formed side-wall tuyere may receive AIR. This
@@ -193,6 +199,7 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
         controller.setFormed(true);
         setMultiblockController(controller);
         formed=true;
+        interactionTestDoor.load(new CompoundTag());
         BlockState old=level.getBlockState(worldPosition);
         if(old.hasProperty(SteelProcessBlock.IS_FORMED))
             level.setBlock(worldPosition,old.setValue(SteelProcessBlock.IS_FORMED,true)
@@ -378,7 +385,7 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
             MultiblockInteractions interactions = blueprint == null ? MultiblockInteractions.EMPTY
                     : blueprint.getSettings().getInteractions();
             if (MultiblockInteractionProbe.inspect(this,world,player,hand,hit,matchedFacing,
-                    interactions,machineName().equals("steel_coke_oven"))) return;
+                    interactions,machineName().equals("steel_coke_oven"),interactionTestDoor,() -> sync())) return;
         }
         ItemStack held=player.getItemInHand(hand);
         if(held.isEmpty()&&player.isShiftKeyDown()&&!fuel.isEmpty()){
@@ -426,6 +433,7 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
         super.load(tag);
         MultiblockPersistentData data=loadMultiblockData(tag);
         blueprintName=data.blueprintName();formed=data.formed();
+        interactionTestDoor.load(tag.getCompound("V3TestDoor"));
         replacementModel=data.replacementModel();matchedFacing=facingFromName(blueprintName);
         voxelProfileName=tag.getString("SteelVoxelProfile");
         localVoxelCollision=MultiblockVoxelNbt.read(tag,"SteelVoxelCollision");
@@ -444,6 +452,7 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     @Override protected void saveAdditional(CompoundTag tag){
         super.saveAdditional(tag);
         saveMultiblockData(tag,blueprintName,formed,replacementModel);
+        if (formed && machineName().equals("steel_coke_oven")) tag.put("V3TestDoor",interactionTestDoor.save());
         if(!voxelProfileName.isBlank())tag.putString("SteelVoxelProfile",voxelProfileName);
         MultiblockVoxelNbt.write(tag,"SteelVoxelCollision",localVoxelCollision);
         MultiblockVoxelNbt.write(tag,"SteelVoxelSelection",localVoxelSelection);
