@@ -13,6 +13,8 @@ import com.magneticraft2.common.systems.PRESSURE.IPressurizedGasHandler;
 import com.magneticraft2.common.systems.PRESSURE.LegacyAirPort;
 import com.magneticraft2.common.systems.PRESSURE.IPressureStorage;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockController;
+import com.magneticraft2.common.systems.Multiblocking.core.MultiblockInteractionProbe;
+import com.magneticraft2.common.systems.Multiblocking.core.MultiblockInteractions;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockRenderParts;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelHost;
 import com.magneticraft2.common.systems.Multiblocking.core.MultiblockVoxelNbt;
@@ -371,6 +373,13 @@ public final class SteelProcessBlockEntity extends BaseBlockEntityMagneticraft2
     @Override protected void interactableNoGui(BlockState state, Level world, BlockPos pos,
             net.minecraft.world.entity.player.Player player, InteractionHand hand, BlockHitResult hit) {
         if(world.isClientSide||!formed)return;
+        if (MultiblockInteractionProbe.requested(player,hand)) {
+            Multiblock blueprint = MultiblockRegistry.getRegisteredMultiblock("magneticraft2",blueprintName);
+            MultiblockInteractions interactions = blueprint == null ? MultiblockInteractions.EMPTY
+                    : blueprint.getSettings().getInteractions();
+            if (MultiblockInteractionProbe.inspect(this,world,player,hand,hit,matchedFacing,
+                    interactions,machineName().equals("steel_coke_oven"))) return;
+        }
         ItemStack held=player.getItemInHand(hand);
         if(held.isEmpty()&&player.isShiftKeyDown()&&!fuel.isEmpty()){
             ItemStack item=fuel.copy();fuel=ItemStack.EMPTY;
